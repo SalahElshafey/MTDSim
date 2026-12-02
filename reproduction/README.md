@@ -4,6 +4,9 @@ Scripts for re-running and checking the original MTDShield evaluation. They run 
 from outside: no simulator file needs changing, and every run writes only inside its own folder
 under `results/`.
 
+For the full sequence, original code then corrected code, see
+[../docs/mtdshield_running_guide.md](../docs/mtdshield_running_guide.md).
+
 ## Setup
 
 See [environment/SETUP.md](environment/SETUP.md). The commands below run from this folder, with
@@ -38,6 +41,9 @@ same.
 
 # Greedy action of the saved model on every state recorded in the interval-200 batch (no simulation)
 & $PY scripts/probe_saved_policy.py
+
+# One line per run and an average per category
+& $PY scripts/summarise_runs.py compat_adapted_reproduction --config faithful_interval200_150n
 ```
 
 Configs for the other intervals are `faithful_interval100_150n` and `faithful_interval50_150n`.
