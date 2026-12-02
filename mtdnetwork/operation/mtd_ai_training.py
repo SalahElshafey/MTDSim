@@ -4,7 +4,7 @@ import simpy
 from mtdnetwork.component.mtd_scheme import MTDScheme
 from mtdnetwork.statistic.evaluation import Evaluation
 import numpy as np
-from mtdnetwork.mtdai.mtd_ai import update_target_model, choose_action, replay, calculate_reward
+from mtdnetwork.mtdai.mtd_ai import update_target_model, choose_action, choose_action_logged, replay, calculate_reward, resolve_corrections
 import pandas as pd
 import random
 from mtdnetwork.component.host import Host
@@ -13,7 +13,8 @@ class MTDAITraining:
 
     def __init__(self,security_metric_record, features,env, end_event, network, attack_operation, scheme, adversary, proceed_time=0,
                  mtd_trigger_interval=None, custom_strategies=None, main_network=None, target_network=None, memory=None,
-                 gamma=None, epsilon=None, epsilon_min=None, epsilon_decay=None, train_start=None, batch_size=None, attacker_sensitivity = 1, static_degrade_factor = 2000):
+                 gamma=None, epsilon=None, epsilon_min=None, epsilon_decay=None, train_start=None, batch_size=None, attacker_sensitivity = 1, static_degrade_factor = 2000,
+                 corrections=None):
         """
         :param env: the parameter to facilitate simPY env framework
         :param network: the simulation network
@@ -56,8 +57,26 @@ class MTDAITraining:
         self.static_degrade_factor = static_degrade_factor
         self.attack_dict = {"SCAN_HOST": 1, "ENUM_HOST": 2, "SCAN_PORT": 3, "EXPLOIT_VULN": 4, "SCAN_NEIGHBOR": 5, "BRUTE_FORCE": 6}
 
-        self.evaluation = Evaluation(self.network, self.adversary, self.security_metric_record)        
+        self.evaluation = Evaluation(self.network, self.adversary, self.security_metric_record)
+        # See mtd_ai.CORRECTIONS; with none switched on the original behaviour is unchanged.
+        self.corrections = resolve_corrections(corrections)
+        self.decision_log = []
+        self.transitions_stored = {"wait": 0, "mtd": 0, "terminal": 0}
 
+    def _is_compromised(self):
+        return self.network.is_compromised(compromised_hosts=self.attack_operation.get_adversary().get_compromised_hosts())
+
+    def _store_transition(self, state, time_series, action, kind):
+        """Observe the next state, add one transition to replay memory and run a replay step."""
+        new_state, new_time_series = self.get_state_and_time_series()
+        reward = calculate_reward(state, time_series, new_state, new_time_series, self.features['static'], self.features['time'], self.memory)
+        done = bool(self.corrections["terminal_transitions"] and self._is_compromised())
+        self.memory.append((state, time_series, action, reward, new_state, new_time_series, done))
+        self.transitions_stored[kind] += 1
+        if done:
+            self.transitions_stored["terminal"] += 1
+        replay(self.memory, self.main_network, self.target_network, self.batch_size, self.gamma, self.epsilon, self.epsilon_min,
+               self.epsilon_decay, self.train_start, batched=self.corrections["batched_replay"])
 
 
     def proceed_mtd(self):
@@ -81,29 +100,49 @@ class MTDAITraining:
                 return
 
             state, time_series = self.get_state_and_time_series()
-            action = choose_action(state, time_series, self.main_network, 5, self.epsilon)
+            static_period = self.env.now - self.network.get_last_mtd_triggered_time()
 
-            # Static network degradation factor (if exceed 1000 force to deploy MTD)
+            if not self.corrections["single_policy_draw"]:
+                # This first decision (hard-coded to 5 actions) is always overwritten below.
+                action = choose_action(state, time_series, self.main_network, 5, self.epsilon)
 
-            while (self.env.now - self.network.get_last_mtd_triggered_time()) > 2000 and action == 0:
-                action =  choose_action(state, time_series, self.main_network, 5, self.epsilon)
+                # Static network degradation factor (if exceed 1000 force to deploy MTD)
+
+                while (self.env.now - self.network.get_last_mtd_triggered_time()) > 2000 and action == 0:
+                    action =  choose_action(state, time_series, self.main_network, 5, self.epsilon)
 
             # Static network degradation factor (if exceed static factor force to deploy MTD)
-            if (self.env.now - self.network.get_last_mtd_triggered_time()) > self.static_degrade_factor: 
-                action = random.randint(1, len(self.custom_strategies) + 1)
-            else: 
+            branch, q_values = None, None
+            if static_period > self.static_degrade_factor:
+                highest = len(self.custom_strategies) if self.corrections["bounded_override"] else len(self.custom_strategies) + 1
+                action = random.randint(1, highest)
+                branch = "override"
+            elif self.corrections["log_decisions"]:
+                action, branch, q_values = choose_action_logged(state, time_series, self.main_network, len(self.custom_strategies) + 1, self.epsilon)
+            else:
                 action = choose_action( state, time_series, self.main_network, len(self.custom_strategies) + 1, self.epsilon)
-                
+            if self.corrections["log_decisions"]:
+                self.decision_log.append({"sim_time": float(self.env.now), "branch": branch, "action": int(action), "epsilon": float(self.epsilon)})
+
 
             if action > 0 or self.network.get_last_mtd_triggered_time() == 0:
                 self.network.set_last_mtd_triggered_time(self.env.now)
+
+            if action == 0 and self.corrections["no_action_waits"]:
+                # No action: wait one decision interval, then learn from what happened meanwhile.
+                yield self.env.timeout(exponential_variates(self._mtd_scheme.get_mtd_trigger_interval(),
+                                                            self._mtd_scheme.get_mtd_trigger_std()))
+                self._store_transition(state, time_series, 0, "wait")
 
             if action > 0:
                 # register an MTD
                 if not self.network.get_mtd_queue():
                     self._mtd_scheme.register_mtd(mtd_action=action)
-                    # Register the mtd in scorer as well
-                    self.network.scorer.register_mtd(self._mtd_scheme.register_mtd(action))
+                    if self.corrections["register_once"]:
+                        self.network.scorer.register_mtd(self.custom_strategies[action - 1].__name__)
+                    else:
+                        # Register the mtd in scorer as well (this queues the MTD a second time)
+                        self.network.scorer.register_mtd(self._mtd_scheme.register_mtd(action))
                 # trigger an MTD
                 if self.network.get_suspended_mtd():
                     mtd = self._mtd_scheme.trigger_suspended_mtd()
@@ -148,6 +187,9 @@ class MTDAITraining:
 
         # if network is already compromised while executing mtd:
         if self.network.is_compromised(compromised_hosts=self.attack_operation.get_adversary().get_compromised_hosts()):
+            if self.corrections["terminal_transitions"]:
+                # The episode ended while this MTD ran, so store it as a terminal transition.
+                self._store_transition(state, time_series, action, "mtd")
             return
 
         # execute mtd
@@ -155,7 +197,7 @@ class MTDAITraining:
 
         finish_time = env.now + self._proceed_time
         duration = finish_time - start_time
-        
+
         if self.logging:
             logging.info('MTD: %s finished in %.1fs at %.1fs.' % (mtd.get_name(), duration, finish_time))
 
@@ -170,11 +212,7 @@ class MTDAITraining:
         self._interrupt_adversary(env, mtd)
 
         # update reinforcement learning model
-        new_state, new_time_series = self.get_state_and_time_series()
-        reward = calculate_reward(state, time_series, new_state, new_time_series, self.features['static'], self.features['time'], self.memory)
-        done = False
-        self.memory.append((state, time_series, action, reward, new_state, new_time_series, done))
-        replay(self.memory, self.main_network, self.target_network, self.batch_size, self.gamma, self.epsilon, self.epsilon_min, self.epsilon_decay, self.train_start)
+        self._store_transition(state, time_series, action, "mtd")
 
         # Update time since last MTD operation
         self.network.last_mtd_triggered_time = self.env.now

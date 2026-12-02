@@ -86,4 +86,14 @@ This was all run on Python 3.9.13 64 Bit. In the root directory in terminal, run
    - For MTDSim: 
      - `python -m mtdnetwork.run -m IPShuffle -n 50 -e 10 -s 5 -l 3 results.json`
 
+## MTDShield: reproduction and corrections
 
+Two guides cover the MTDShield DDQN controller:
+
+- [reproduction/README.md](reproduction/README.md) re-runs the original evaluation with the saved
+  checkpoints, compares it with the stored results, and runs the old checkpoints greedily, with or
+  without the corrections.
+- [experiments/pilot/README.md](experiments/pilot/README.md) describes the corrections in
+  `mtdnetwork/mtdai/mtd_ai.py` and the pilot that retrains the controller with them.
+
+All corrections are off by default, so existing scripts behave exactly as before.

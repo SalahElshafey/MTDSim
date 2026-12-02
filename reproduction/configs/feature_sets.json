@@ -1,0 +1,6 @@
+{
+  "all_features": {
+    "static": ["host_compromise_ratio", "attack_path_exposure", "overall_asr_avg", "roa", "risk"],
+    "time": ["mtd_freq", "overall_mttc_avg", "time_since_last_mtd", "shortest_path_variability", "ip_variability", "attack_type"]
+  }
+}

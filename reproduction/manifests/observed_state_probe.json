@@ -1,0 +1,104 @@
+{
+  "fraction_greedy_no_operation": 1.0,
+  "generated_at": "2026-11-11T06:01:29.056487+00:00",
+  "greedy_action_counts": {
+    "0": 7886,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0
+  },
+  "input_features": {
+    "static": {
+      "attack_path_exposure": {
+        "distinct_values": 7144,
+        "fraction_zero": 0.000253613999492772,
+        "max": 1.0,
+        "mean": 0.36398297470623486,
+        "min": 0.0
+      },
+      "host_compromise_ratio": {
+        "distinct_values": 3,
+        "fraction_zero": 0.760841998478316,
+        "max": 0.013333333333333334,
+        "mean": 0.0016087581367824838,
+        "min": 0.0
+      },
+      "overall_asr_avg": {
+        "distinct_values": 22,
+        "fraction_zero": 0.760841998478316,
+        "max": 0.5,
+        "mean": 0.040314030559588585,
+        "min": 0.0
+      },
+      "risk": {
+        "distinct_values": 4104,
+        "fraction_zero": 0.07570377884859245,
+        "max": 9.70601588175457,
+        "mean": 2.2792990816168075,
+        "min": 0.0
+      },
+      "roa": {
+        "distinct_values": 4104,
+        "fraction_zero": 0.07570377884859245,
+        "max": 467.60859384928193,
+        "mean": 1.7782055319857322,
+        "min": 0.0
+      }
+    },
+    "time_series": {
+      "attack_type": {
+        "distinct_values": 6,
+        "fraction_zero": 0.0,
+        "max": 6.0,
+        "mean": 3.634669033730662,
+        "min": 1.0
+      },
+      "ip_variability": {
+        "distinct_values": 2,
+        "fraction_zero": 0.5252345929495308,
+        "max": 1.0,
+        "mean": 0.4747654070504692,
+        "min": 0.0
+      },
+      "mtd_freq": {
+        "distinct_values": 7686,
+        "fraction_zero": 0.025488206949023585,
+        "max": 0.014284543382578436,
+        "mean": 0.0052544278764678895,
+        "min": 0.0
+      },
+      "overall_mttc_avg": {
+        "distinct_values": 260,
+        "fraction_zero": 0.760841998478316,
+        "max": 12.264536707169059,
+        "mean": 2.0330369212627932,
+        "min": 0.0
+      },
+      "shortest_path_variability": {
+        "distinct_values": 94,
+        "fraction_zero": 0.7571645954856708,
+        "max": 24.0,
+        "mean": 1.2494774213894815,
+        "min": 0.0
+      },
+      "time_since_last_mtd": {
+        "distinct_values": 7686,
+        "fraction_zero": 0.025488206949023585,
+        "max": 133.9366765446548,
+        "mean": 102.67004838049989,
+        "min": 0.0
+      }
+    }
+  },
+  "q_value_abs_max": 139151040.0,
+  "q_value_mean_by_action": [
+    1230577.0,
+    -542571.9375,
+    1214502.75,
+    -610079.0625,
+    -540189.5
+  ],
+  "states": 7886,
+  "trials": 201
+}

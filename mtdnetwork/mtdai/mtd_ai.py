@@ -57,6 +57,36 @@ def choose_action(state, time_series, main_network, action_size, epsilon):
     act_values = main_network.predict([state, time_series])
     return np.argmax(act_values[0])
 
+
+# Optional corrections to the controller loop and training. All are off by default, which keeps
+# the original behaviour.
+CORRECTIONS = {
+    "no_action_waits": False,       # action 0 waits one decision interval instead of deciding again at once
+    "register_once": False,         # a chosen MTD is queued once instead of twice
+    "bounded_override": False,      # the forced deployment draws from 1..n instead of 1..n+1
+    "single_policy_draw": False,    # training makes one decision per step instead of two
+    "terminal_transitions": False,  # training marks a step that ends the episode as done
+    "batched_replay": False,        # replay fits the whole minibatch in one call instead of one sample at a time
+    "log_decisions": False,         # record every decision: time, branch, action, Q-values and outcome
+}
+
+
+def resolve_corrections(corrections=None):
+    unknown = set(corrections or {}) - set(CORRECTIONS)
+    if unknown:
+        raise ValueError(f"unknown corrections: {sorted(unknown)}")
+    return {**CORRECTIONS, **(corrections or {})}
+
+
+def choose_action_logged(state, time_series, main_network, action_size, epsilon):
+    """Same as choose_action, but also returns the branch taken and the Q-values when the model is asked."""
+    state = state.reshape((1, -1))
+    time_series = time_series.reshape((1, -1))
+    if np.random.rand() <= epsilon:
+        return random.randrange(action_size), "random", None
+    q_values = main_network.predict([state, time_series], verbose=0)[0]
+    return int(np.argmax(q_values)), "greedy", [float(v) for v in q_values]
+
 # Learning function
 def soft_update_target_model(target_network, main_network, tau=0.1):
     main_weights = np.array(main_network.get_weights())
@@ -64,10 +94,14 @@ def soft_update_target_model(target_network, main_network, tau=0.1):
     target_network.set_weights(tau * main_weights + (1 - tau) * target_weights)
 
 # Double Q-learning
-def replay(memory, main_network, target_network, batch_size, gamma, epsilon, epsilon_min, epsilon_decay, train_start):
+def replay(memory, main_network, target_network, batch_size, gamma, epsilon, epsilon_min, epsilon_decay, train_start,
+           batched=False):
     if len(memory) < train_start:
         return
     minibatch = random.sample(memory, batch_size)
+    if batched:
+        _fit_minibatch(minibatch, main_network, target_network, gamma)
+        return
     for state, time_series, action, reward, next_state, next_time_series, done in minibatch:
         state = state.reshape((1,-1))
         time_series = time_series.reshape((1,-1))
@@ -90,7 +124,25 @@ def replay(memory, main_network, target_network, batch_size, gamma, epsilon, eps
         epsilon *= epsilon_decay
 
 
+def _fit_minibatch(minibatch, main_network, target_network, gamma):
+    """
+    Double DQN update on the whole minibatch at once. Fitting one sample at a time gives every
+    BatchNormalization layer a batch of one, whose variance is zero, so the stored moving variance
+    decays towards zero and the trained network stops responding to its inputs.
+    """
+    states = np.stack([m[0].reshape(-1) for m in minibatch])
+    series = np.stack([m[1].reshape(-1) for m in minibatch])
+    actions = np.array([m[2] for m in minibatch], dtype=int)
+    rewards = np.array([m[3] for m in minibatch], dtype=float)
+    next_states = np.stack([m[4].reshape(-1) for m in minibatch])
+    next_series = np.stack([m[5].reshape(-1) for m in minibatch])
+    dones = np.array([m[6] for m in minibatch], dtype=bool)
 
+    targets = np.array(main_network.predict([states, series], verbose=0), dtype=float)
+    next_actions = np.argmax(main_network.predict([next_states, next_series], verbose=0), axis=1)
+    next_q = np.array(target_network.predict([next_states, next_series], verbose=0))[np.arange(len(minibatch)), next_actions]
+    targets[np.arange(len(minibatch)), actions] = np.where(dones, rewards, rewards + gamma * next_q)
+    main_network.fit([states, series], targets, batch_size=len(minibatch), epochs=1, verbose=0)
 
 
 def normalize_array(arr, min_val=None, max_val=None):

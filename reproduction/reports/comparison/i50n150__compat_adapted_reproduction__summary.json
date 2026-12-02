@@ -1,0 +1,41 @@
+{
+  "category": "compat_adapted_reproduction",
+  "checkpoint_reach_rate_historical": {
+    "0.05": 1.0,
+    "0.1": 1.0,
+    "0.15": 1.0,
+    "0.2": 1.0,
+    "0.25": 0.9973333333333333
+  },
+  "checkpoint_reach_rate_reproduced": {
+    "0.05": 1.0,
+    "0.1": 1.0,
+    "0.15": 1.0,
+    "0.2": 1.0,
+    "0.25": 1.0
+  },
+  "config": "faithful_interval50_150n",
+  "historical_csv": "experiments/experimental_data/results/final_trials/mtd_interval_50/all_features_50/all_features.csv",
+  "historical_trials": 1500,
+  "mean_chosen_by_technique": {
+    "CompleteTopologyShuffle": 52.61666666666667,
+    "IPShuffle": 52.083333333333336,
+    "OSDiversity": 54.28333333333333,
+    "ServiceDiversity": 52.8
+  },
+  "mean_executed_by_technique": {
+    "CompleteTopologyShuffle": 25.066666666666666,
+    "IPShuffle": 23.966666666666665,
+    "OSDiversity": 25.616666666666667,
+    "ServiceDiversity": 24.45
+  },
+  "metrics_consistent": 40,
+  "metrics_different": 5,
+  "reproduced_action_selection_branches": [
+    "random"
+  ],
+  "reproduced_mean_action_zero_decisions": 53.56666666666667,
+  "reproduced_mean_decisions": 265.35,
+  "reproduced_mean_mtd_operations": 99.1,
+  "reproduced_trials": 60
+}
