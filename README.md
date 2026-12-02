@@ -97,3 +97,6 @@ Two guides cover the MTDShield DDQN controller:
   `mtdnetwork/mtdai/mtd_ai.py` and the pilot that retrains the controller with them.
 
 All corrections are off by default, so existing scripts behave exactly as before.
+
+Step-by-step commands for running the original and the corrected code, and comparing them, are in
+[docs/mtdshield_running_guide.md](docs/mtdshield_running_guide.md).
