@@ -1,0 +1,397 @@
+{
+  "checkpoints": [
+    {
+      "backend_in_file": "tensorflow",
+      "bytes": 656368,
+      "declared_inputs": [
+        [
+          null,
+          5
+        ],
+        [
+          null,
+          6,
+          1
+        ]
+      ],
+      "explicit_series_rank_predict": "fails in this environment: ValueError('as_list() is not defined on an unknown TensorShape.')",
+      "file": "experiments/AI_model/models_will/new_models/all_features/main_network_all_features.h5",
+      "full_model_with_architecture": true,
+      "git_history": [
+        "602b9ff 2024-10-09 big update with new models",
+        "07fe4ec 2024-10-03 retrained models and trials",
+        "2fdcede 2024-09-15 new results"
+      ],
+      "hdf5_groups": [
+        "model_weights",
+        "optimizer_weights"
+      ],
+      "keras_version_in_file": "3.5.0",
+      "layer_classes": [
+        "InputLayer",
+        "InputLayer",
+        "Dense",
+        "LSTM",
+        "ReLU",
+        "ReLU",
+        "BatchNormalization",
+        "BatchNormalization",
+        "Dense",
+        "LSTM",
+        "ReLU",
+        "ReLU",
+        "BatchNormalization",
+        "BatchNormalization",
+        "Dropout",
+        "Dropout",
+        "Concatenate",
+        "Dense",
+        "ReLU",
+        "BatchNormalization",
+        "Dropout",
+        "Dense"
+      ],
+      "loads": true,
+      "output_shape": "(None, 5)",
+      "q_values_finite": true,
+      "q_values_on_random_input": [
+        888191.625,
+        -390793.0,
+        872355.0625,
+        -436952.75,
+        -386137.3125
+      ],
+      "series_branch_affects_output": true,
+      "sha256": "9c4361fbb4db08a769a8feab5ab1bbe4d0354e7b322195d3af7b41b29c93227f",
+      "static_branch_affects_output": true,
+      "trainable_parameters": 45573,
+      "training_seed": "unknown: not stored in file or repository",
+      "training_settings": "not stored in file; see baseline_configuration_audit.md"
+    },
+    {
+      "backend_in_file": "tensorflow",
+      "bytes": 655088,
+      "declared_inputs": [
+        [
+          null,
+          5
+        ],
+        [
+          null,
+          6,
+          1
+        ]
+      ],
+      "explicit_series_rank_predict": "fails in this environment: ValueError('as_list() is not defined on an unknown TensorShape.')",
+      "file": "experiments/AI_model/models_will/new_models/all_features/main_network_all_features_CompleteTopologyShuffle.h5",
+      "full_model_with_architecture": true,
+      "git_history": [
+        "602b9ff 2024-10-09 big update with new models",
+        "07fe4ec 2024-10-03 retrained models and trials",
+        "5bad43f 2024-09-13 new models"
+      ],
+      "hdf5_groups": [
+        "model_weights",
+        "optimizer_weights"
+      ],
+      "keras_version_in_file": "3.5.0",
+      "layer_classes": [
+        "InputLayer",
+        "InputLayer",
+        "Dense",
+        "LSTM",
+        "ReLU",
+        "ReLU",
+        "BatchNormalization",
+        "BatchNormalization",
+        "Dense",
+        "LSTM",
+        "ReLU",
+        "ReLU",
+        "BatchNormalization",
+        "BatchNormalization",
+        "Dropout",
+        "Dropout",
+        "Concatenate",
+        "Dense",
+        "ReLU",
+        "BatchNormalization",
+        "Dropout",
+        "Dense"
+      ],
+      "loads": true,
+      "output_shape": "(None, 2)",
+      "q_values_finite": true,
+      "q_values_on_random_input": [
+        519587.3125,
+        509643.84375
+      ],
+      "series_branch_affects_output": true,
+      "sha256": "929e8c1ffeadabfda9fc91181d2a7906b4be8df439a7eeee1bbe7c488e496821",
+      "static_branch_affects_output": true,
+      "trainable_parameters": 45378,
+      "training_seed": "unknown: not stored in file or repository",
+      "training_settings": "not stored in file; see baseline_configuration_audit.md"
+    },
+    {
+      "backend_in_file": "tensorflow",
+      "bytes": 655088,
+      "declared_inputs": [
+        [
+          null,
+          5
+        ],
+        [
+          null,
+          6,
+          1
+        ]
+      ],
+      "explicit_series_rank_predict": "fails in this environment: ValueError('as_list() is not defined on an unknown TensorShape.')",
+      "file": "experiments/AI_model/models_will/new_models/all_features/main_network_all_features_IPShuffle.h5",
+      "full_model_with_architecture": true,
+      "git_history": [
+        "602b9ff 2024-10-09 big update with new models",
+        "07fe4ec 2024-10-03 retrained models and trials",
+        "5bad43f 2024-09-13 new models"
+      ],
+      "hdf5_groups": [
+        "model_weights",
+        "optimizer_weights"
+      ],
+      "keras_version_in_file": "3.5.0",
+      "layer_classes": [
+        "InputLayer",
+        "InputLayer",
+        "Dense",
+        "LSTM",
+        "ReLU",
+        "ReLU",
+        "BatchNormalization",
+        "BatchNormalization",
+        "Dense",
+        "LSTM",
+        "ReLU",
+        "ReLU",
+        "BatchNormalization",
+        "BatchNormalization",
+        "Dropout",
+        "Dropout",
+        "Concatenate",
+        "Dense",
+        "ReLU",
+        "BatchNormalization",
+        "Dropout",
+        "Dense"
+      ],
+      "loads": true,
+      "output_shape": "(None, 2)",
+      "q_values_finite": true,
+      "q_values_on_random_input": [
+        -3155.8369140625,
+        11020.916015625
+      ],
+      "series_branch_affects_output": true,
+      "sha256": "3e2c36209f0d3709faf5a03e581df7b6899c88bd914e69d8b7a441228f505705",
+      "static_branch_affects_output": true,
+      "trainable_parameters": 45378,
+      "training_seed": "unknown: not stored in file or repository",
+      "training_settings": "not stored in file; see baseline_configuration_audit.md"
+    },
+    {
+      "backend_in_file": "tensorflow",
+      "bytes": 655088,
+      "declared_inputs": [
+        [
+          null,
+          5
+        ],
+        [
+          null,
+          6,
+          1
+        ]
+      ],
+      "explicit_series_rank_predict": "fails in this environment: ValueError('as_list() is not defined on an unknown TensorShape.')",
+      "file": "experiments/AI_model/models_will/new_models/all_features/main_network_all_features_OSDiversity.h5",
+      "full_model_with_architecture": true,
+      "git_history": [
+        "602b9ff 2024-10-09 big update with new models",
+        "07fe4ec 2024-10-03 retrained models and trials",
+        "5bad43f 2024-09-13 new models"
+      ],
+      "hdf5_groups": [
+        "model_weights",
+        "optimizer_weights"
+      ],
+      "keras_version_in_file": "3.5.0",
+      "layer_classes": [
+        "InputLayer",
+        "InputLayer",
+        "Dense",
+        "LSTM",
+        "ReLU",
+        "ReLU",
+        "BatchNormalization",
+        "BatchNormalization",
+        "Dense",
+        "LSTM",
+        "ReLU",
+        "ReLU",
+        "BatchNormalization",
+        "BatchNormalization",
+        "Dropout",
+        "Dropout",
+        "Concatenate",
+        "Dense",
+        "ReLU",
+        "BatchNormalization",
+        "Dropout",
+        "Dense"
+      ],
+      "loads": true,
+      "output_shape": "(None, 2)",
+      "q_values_finite": true,
+      "q_values_on_random_input": [
+        28901.599609375,
+        -51418.37890625
+      ],
+      "series_branch_affects_output": true,
+      "sha256": "2967136d1ce81e44e9f33da2501a283e1ea8f87337875fba5d82ce12493b1205",
+      "static_branch_affects_output": true,
+      "trainable_parameters": 45378,
+      "training_seed": "unknown: not stored in file or repository",
+      "training_settings": "not stored in file; see baseline_configuration_audit.md"
+    },
+    {
+      "backend_in_file": "tensorflow",
+      "bytes": 655088,
+      "declared_inputs": [
+        [
+          null,
+          5
+        ],
+        [
+          null,
+          6,
+          1
+        ]
+      ],
+      "explicit_series_rank_predict": "fails in this environment: ValueError('as_list() is not defined on an unknown TensorShape.')",
+      "file": "experiments/AI_model/models_will/new_models/all_features/main_network_all_features_ServiceDiversity.h5",
+      "full_model_with_architecture": true,
+      "git_history": [
+        "602b9ff 2024-10-09 big update with new models",
+        "07fe4ec 2024-10-03 retrained models and trials",
+        "5bad43f 2024-09-13 new models"
+      ],
+      "hdf5_groups": [
+        "model_weights",
+        "optimizer_weights"
+      ],
+      "keras_version_in_file": "3.5.0",
+      "layer_classes": [
+        "InputLayer",
+        "InputLayer",
+        "Dense",
+        "LSTM",
+        "ReLU",
+        "ReLU",
+        "BatchNormalization",
+        "BatchNormalization",
+        "Dense",
+        "LSTM",
+        "ReLU",
+        "ReLU",
+        "BatchNormalization",
+        "BatchNormalization",
+        "Dropout",
+        "Dropout",
+        "Concatenate",
+        "Dense",
+        "ReLU",
+        "BatchNormalization",
+        "Dropout",
+        "Dense"
+      ],
+      "loads": true,
+      "output_shape": "(None, 2)",
+      "q_values_finite": true,
+      "q_values_on_random_input": [
+        965991.75,
+        291080.28125
+      ],
+      "series_branch_affects_output": true,
+      "sha256": "705ef349ab1d4e62ac5119a7c9800df9b2744b870ee2b64f209ac1a05eee9a55",
+      "static_branch_affects_output": true,
+      "trainable_parameters": 45378,
+      "training_seed": "unknown: not stored in file or repository",
+      "training_settings": "not stored in file; see baseline_configuration_audit.md"
+    },
+    {
+      "backend_in_file": "tensorflow",
+      "bytes": 656624,
+      "declared_inputs": [
+        [
+          null,
+          6
+        ],
+        [
+          null,
+          2,
+          1
+        ]
+      ],
+      "explicit_series_rank_predict": "fails in this environment: ValueError('as_list() is not defined on an unknown TensorShape.')",
+      "file": "experiments/AI_model/models_will/main_network_all_features (1).h5",
+      "full_model_with_architecture": true,
+      "git_history": [
+        "0cda8e8 2024-12-03 Merged branches",
+        "f13ed49 2024-09-23 Added models for gamma"
+      ],
+      "hdf5_groups": [
+        "model_weights",
+        "optimizer_weights"
+      ],
+      "keras_version_in_file": "3.5.0",
+      "layer_classes": [
+        "InputLayer",
+        "InputLayer",
+        "Dense",
+        "LSTM",
+        "ReLU",
+        "ReLU",
+        "BatchNormalization",
+        "BatchNormalization",
+        "Dense",
+        "LSTM",
+        "ReLU",
+        "ReLU",
+        "BatchNormalization",
+        "BatchNormalization",
+        "Dropout",
+        "Dropout",
+        "Concatenate",
+        "Dense",
+        "ReLU",
+        "BatchNormalization",
+        "Dropout",
+        "Dense"
+      ],
+      "loads": true,
+      "output_shape": "(None, 2)",
+      "q_values_finite": true,
+      "q_values_on_random_input": [
+        -22874.41015625,
+        26408.291015625
+      ],
+      "series_branch_affects_output": true,
+      "sha256": "a1c8bdcb730359c21b2d4975552f4ab6c0145d622e8238826b0c9f2654d30f64",
+      "static_branch_affects_output": true,
+      "trainable_parameters": 45506,
+      "training_seed": "unknown: not stored in file or repository",
+      "training_settings": "not stored in file; see baseline_configuration_audit.md"
+    }
+  ],
+  "generated_at": "2026-11-11T07:44:57.786075+00:00"
+}

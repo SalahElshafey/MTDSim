@@ -1,0 +1,30 @@
+{
+  "name": "smoke_25n_h1000",
+  "kind": "diagnostic",
+  "model": "experiments/AI_model/models_will/new_models/all_features/main_network_all_features.h5",
+  "features": "all_features",
+  "total_nodes": 25,
+  "finish_time": 1000,
+  "mtd_interval": 100,
+  "network_size_label": 25,
+  "static_degrade_factor": 2000,
+  "attacker_sensitivity": 1,
+  "mtd_strategies": [
+    "CompleteTopologyShuffle",
+    "IPShuffle",
+    "OSDiversity",
+    "ServiceDiversity"
+  ],
+  "attacker": "Adversary(network=time_network, attack_threshold=ATTACKER_THRESHOLD=10), AttackOperation defaults",
+  "termination": "env.run(until=finish_time); TimeNetwork.is_compromised is hardcoded to compromised/total > 0.25, which stops the MTD loop and triggers end_event",
+  "checkpoints": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25
+  ],
+  "historical_csv": null,
+  "provenance": "Diagnostic only. Not a historical configuration.",
+  "short": "smoke25"
+}

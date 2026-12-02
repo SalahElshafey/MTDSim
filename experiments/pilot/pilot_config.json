@@ -1,0 +1,70 @@
+{
+  "status": "Proposed settings. run_pilot.py will not start until approved_by_supervisor is true.",
+  "approved_by_supervisor": false,
+  "approval_note": "",
+
+  "corrections": {
+    "no_action_waits": true,
+    "register_once": true,
+    "bounded_override": true,
+    "single_policy_draw": true,
+    "terminal_transitions": true,
+    "batched_replay": true,
+    "log_decisions": true
+  },
+
+  "features": {
+    "static": ["host_compromise_ratio", "attack_path_exposure", "overall_asr_avg", "roa", "risk"],
+    "time": ["mtd_freq", "overall_mttc_avg", "time_since_last_mtd", "shortest_path_variability", "ip_variability", "attack_type"]
+  },
+  "mtd_strategies": ["CompleteTopologyShuffle", "IPShuffle", "OSDiversity", "ServiceDiversity"],
+
+  "environment": {
+    "total_nodes": 100,
+    "finish_time": 5000,
+    "finish_time_note": "To confirm. At 150 nodes and interval 200 the 25% stop was reached at a median time of 7,655; no 100-node run exists yet.",
+    "mtd_interval": 200,
+    "static_degrade_factor": 2000,
+    "attacker_sensitivity": 1
+  },
+
+  "training": {
+    "seeds": [1, 2, 3],
+    "episodes": 150,
+    "epsilon_start": 1.0,
+    "epsilon_min": 0.05,
+    "epsilon_decay": 0.98,
+    "epsilon_note": "0.98 per episode reaches about 0.05 by episode 150; the original training script ended near 0.61.",
+    "gamma": 0.95,
+    "batch_size": 32,
+    "train_start": 1000,
+    "replay_memory": "2,000 transitions (set in experiments/run.py)",
+    "state_size": 5,
+    "time_series_size": 6
+  },
+
+  "evaluation": {
+    "scenario_seeds": {"first": 10001, "count": 30},
+    "scenario_note": "Every trained model and both policies use the same 30 held-out scenario seeds, so results are paired by scenario. The seed fixes the initial network; later random draws can differ once the policies act differently.",
+    "policies": {
+      "ddqn_greedy": {"epsilon": 0.0, "model": "trained"},
+      "matched_random": {"epsilon": 1.0, "model": "trained", "note": "Same code path, corrections, interval and scenarios; at epsilon 1.0 every action is uniform over 0-4 and the model is never asked."}
+    }
+  },
+
+  "decision_rule": {
+    "note": "Thresholds to agree before any run.",
+    "primary_outcome": "unique compromised hosts / total hosts at finish_time",
+    "min_training_seeds_better": 2,
+    "confidence": 0.95,
+    "max_extra_mtd_time_fraction": 0.25
+  },
+
+  "smoke": {
+    "note": "Execution check only, not a result.",
+    "total_nodes": 25,
+    "finish_time": 1000,
+    "episodes": 2,
+    "scenarios": 2
+  }
+}
