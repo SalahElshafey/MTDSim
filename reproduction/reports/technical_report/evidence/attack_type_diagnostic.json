@@ -7,7 +7,7 @@
     "result": "error",
     "error": "UnboundLocalError: cannot access local variable 'current_attack_value' where it is not associated with a value"
   },
-  "816db80": {
+  "8e6ab73": {
     "result": "value",
     "attack_type": 7.0
   }

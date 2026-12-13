@@ -45,7 +45,7 @@ the conditions listed in the evidence column.}
 Objective & Status & Evidence \\
 \midrule
 Software correctness of the corrections & Tested & 54 automated tests pass: 19 for the corrections, 35 for the historical defects (\cref{sec:verification}) \\
-Historical behaviour preserved with corrections off & Tested (5 conditions) & Identical records and trained weights at \commit{5c0d8e5}, \commit{36d2fb0}, \commit{816db80} (\cref{sec:equivalence}) \\
+Historical behaviour preserved with corrections off & Tested (5 conditions) & Identical records and trained weights at \commit{5c0d8e5}, \commit{36d2fb0}, \commit{8e6ab73} (\cref{sec:equivalence}) \\
 Historical results reproduced & Statistically, one checkpoint & $\epsilon = 1$ runs match the stored distributions (\cref{sec:baseline}); seeds unknown, so not number for number \\
 Numerical stability of retraining & Not established & Batched replay implemented; no retrained model inspected \\
 Learning effectiveness & Not tested & Pilot pending supervisor approval (\cref{sec:pilot}) \\
@@ -82,7 +82,7 @@ The work recorded here has five sources, which are kept distinct throughout:
   \file{docs/implementation/intent_conformance_audit.md} \cite{labouchardiere2026evaluating}.
 \item \textbf{The author's reproduction and first corrections} (November--December 2026), commits
   \commit{e897d6d} and \commit{36d2fb0} on \file{pilot/no-action-fix}.
-\item \textbf{The development work of 13 December 2026}, commit \commit{816db80}, and this report.
+\item \textbf{The development work of 13 December 2026}, commit \commit{8e6ab73}, and this report.
 \item \textbf{Proposed work}, which is pending supervisor approval and marked as such wherever it
   appears.
 \end{enumerate}

@@ -6,4 +6,4 @@ numpy 1.26.4
 pandas 2.2.3
 simpy 4.0.1
 networkx 3.3
-commit 816db80b585db814b16bf4c6cdf9d04fe65341e7
+commit 8e6ab7352f2fada539528ba3d60d5beb781a2968

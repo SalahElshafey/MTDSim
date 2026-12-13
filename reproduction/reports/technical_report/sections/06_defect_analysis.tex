@@ -392,7 +392,7 @@ probability equal to \code{attacker_sensitivity}; it is privileged information t
 would not observe directly. When it was withheld, the original code read an unassigned variable.
 \file{scripts/diagnose_attack_type.py} ran the measurement with sensitivity 0 at three commits
 (\file{evidence/attack_type_diagnostic.json}, \lvl{observed}): \commit{5c0d8e5} and \commit{36d2fb0}
-raise \code{UnboundLocalError}; \commit{816db80} returns code 7 (``unknown''). All historical runs used
+raise \code{UnboundLocalError}; \commit{8e6ab73} returns code 7 (``unknown''). All historical runs used
 sensitivity 1, so they never reached this branch. Whether attack type belongs in the observation at
 all is a feature-engineering question (\cref{sec:feature-definitions}).
 
