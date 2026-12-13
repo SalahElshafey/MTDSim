@@ -3,11 +3,11 @@
     "result": "error",
     "error": "UnboundLocalError: cannot access local variable 'current_attack_value' where it is not associated with a value"
   },
-  "36d2fb0": {
+  "69c6625": {
     "result": "error",
     "error": "UnboundLocalError: cannot access local variable 'current_attack_value' where it is not associated with a value"
   },
-  "8e6ab73": {
+  "64dffb0": {
     "result": "value",
     "attack_type": 7.0
   }

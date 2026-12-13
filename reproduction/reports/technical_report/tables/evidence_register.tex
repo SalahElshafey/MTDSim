@@ -258,7 +258,7 @@ Decision & None \\
 \multicolumn{2}{@{}l}{\finding{F-19}\quad\textbf{Withheld attack type raises UnboundLocalError}} \\* \addlinespace[2pt]
 Date & 2026 (ML, IS-AI-06); executed 2026-12-13 (S13) \\*
 Attribution & ML (intent\_conformance\_audit.md IS-AI-06); S13 \\*
-Commit & 5c0d8e5, 36d2fb0 \\*
+Commit & 5c0d8e5, 69c6625 \\*
 Source & \texttt{observation.py: measure\_\allowbreak{}features (originally both operations)} \\*
 Evidence & \texttt{evidence/\allowbreak{}attack\_\allowbreak{}type\_\allowbreak{}diagnostic.json} \\*
 Reproduce & \texttt{python scripts/\allowbreak{}diagnose\_\allowbreak{}attack\_\allowbreak{}type.py} \\*
@@ -356,7 +356,7 @@ Decision & D-7 \\
 \multicolumn{2}{@{}l}{\finding{F-26}\quad\textbf{Reproduction report disagrees with its committed artefacts}} \\* \addlinespace[2pt]
 Date & 2026-12-13 (S13) \\*
 Attribution & S13 \\*
-Commit & 36d2fb0 \\*
+Commit & 69c6625 \\*
 Source & \texttt{reproduction/\allowbreak{}reports/\allowbreak{}baseline\_\allowbreak{}reproduction.md} \\*
 Evidence & \texttt{reproduction/\allowbreak{}reports/\allowbreak{}comparison/\allowbreak{}i200n150\_\allowbreak{}\_\allowbreak{}compat\_\allowbreak{}adapted\_\allowbreak{}reproduction\_\allowbreak{}\_\allowbreak{}summary.json} \\*
 Reproduce & \texttt{Compare trial counts in the summary JSON and the report} \\*
@@ -426,7 +426,7 @@ Decision & None \\
 \multicolumn{2}{@{}l}{\finding{V-EQ}\quad\textbf{Historical equivalence with corrections off}} \\* \addlinespace[2pt]
 Date & 2026-12-13 (S13) \\*
 Attribution & S13 \\*
-Commit & 5c0d8e5, 36d2fb0, 8e6ab73 \\*
+Commit & 5c0d8e5, 69c6625, 64dffb0 \\*
 Source & \texttt{scripts/\allowbreak{}check\_\allowbreak{}equivalence.py} \\*
 Evidence & \texttt{evidence/\allowbreak{}equivalence\_\allowbreak{}check.json} \\*
 Reproduce & \texttt{python scripts/\allowbreak{}check\_\allowbreak{}equivalence.py} \\*
@@ -440,7 +440,7 @@ Decision & None \\
 \multicolumn{2}{@{}l}{\finding{V-TEST}\quad\textbf{Automated test suites}} \\* \addlinespace[2pt]
 Date & 2026-12-13 (S13) \\*
 Attribution & SE, S13 \\*
-Commit & 8e6ab73 \\*
+Commit & 64dffb0 \\*
 Source & \texttt{experiments/\allowbreak{}pilot/\allowbreak{}tests}; \texttt{reproduction/\allowbreak{}tests} \\*
 Evidence & \texttt{evidence/\allowbreak{}test\_\allowbreak{}log\_\allowbreak{}pilot.txt}; \texttt{evidence/\allowbreak{}test\_\allowbreak{}log\_\allowbreak{}reproduction.txt} \\*
 Reproduce & \texttt{pytest experiments/\allowbreak{}pilot/\allowbreak{}tests reproduction/\allowbreak{}tests} \\*
@@ -454,7 +454,7 @@ Decision & None \\
 \multicolumn{2}{@{}l}{\finding{V-SMOKE}\quad\textbf{Pilot pipeline smoke run}} \\* \addlinespace[2pt]
 Date & 2026-12-13 (S13) \\*
 Attribution & S13 \\*
-Commit & 8e6ab73 (working tree) \\*
+Commit & 64dffb0 (working tree) \\*
 Source & \texttt{experiments/\allowbreak{}pilot/\allowbreak{}run\_\allowbreak{}pilot.py smoke} \\*
 Evidence & \texttt{Not retained (execution check only)} \\*
 Reproduce & \texttt{Requires an approved configuration}; \texttt{see the governance section} \\*

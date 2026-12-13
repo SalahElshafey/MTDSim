@@ -28,7 +28,7 @@ not. Evidence labelled **executed** was observed in a run or automated test in t
 | `ip_variability` does not measure address change (see the erratum below) | executed | not changed: an input definition, for the feature study |
 
 With all corrections off, the cleaned code gives the same attack records (apart from random host
-UUIDs), MTD records and trained weights as commit `36d2fb0` for the same seeds (executed).
+UUIDs), MTD records and trained weights as commit `69c6625` for the same seeds (executed).
 
 ## Erratum (13 December 2026)
 

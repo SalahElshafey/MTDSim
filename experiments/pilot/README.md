@@ -20,7 +20,7 @@ sample at a time. Evidence is in `reproduction/reports/`.
 
 All corrections are in `mtdnetwork/mtdai/mtd_ai.py` (`CORRECTIONS`) and are **off by default**. With
 all of them off, the code reproduces the original exactly: same attack records, MTD records and
-trained weights for the same seeds (checked against commit `36d2fb0`), and `reproduction/tests`
+trained weights for the same seeds (checked against commit `69c6625`), and `reproduction/tests`
 checks the original defects are still there.
 
 | Switch | Original behaviour | When switched on | Used in |

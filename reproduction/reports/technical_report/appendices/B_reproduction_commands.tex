@@ -11,9 +11,9 @@ full hashes of the commits cited are:
 Commit & Full hash \\
 \midrule
 \commit{5c0d8e5} & \code{5c0d8e580d224dc5738830b3aea670ffd6f0b65d} \\
-\commit{e897d6d} & \code{e897d6d497f6a1998fe400e04b4b4f18e19313ef} \\
-\commit{36d2fb0} & \code{36d2fb0f12d500f9d12149d08a875a502c59ae03} \\
-\commit{8e6ab73} & \code{8e6ab7352f2fada539528ba3d60d5beb781a2968} \\
+\commit{98cd25c} & \code{98cd25c6471145e9e5996e86297cc52774839b62} \\
+\commit{69c6625} & \code{69c6625b232b38be468ffc027ecddd27b1f6bf94} \\
+\commit{64dffb0} & \code{64dffb0a94cee5f89616d25d4f68057de2ceeea5} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -28,7 +28,7 @@ python -m pytest experiments/pilot/tests reproduction/tests -q
 
 # Historical equivalence (Section 4)
 git worktree add --detach ../orig 5c0d8e5
-git worktree add --detach ../pilot 36d2fb0
+git worktree add --detach ../pilot 69c6625
 python TR/scripts/check_equivalence.py ../orig ../pilot .
 
 # Diagnostics and figure data (Section 3)

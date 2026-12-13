@@ -4,7 +4,7 @@ exactly like another for the same seeds?
 
     python reproduction/reports/technical_report/scripts/check_equivalence.py ROOT_A ROOT_B [ROOT_C ...]
 
-Each ROOT is a checkout of the repository (for example git worktrees at 5c0d8e5, 36d2fb0 and the
+Each ROOT is a checkout of the repository (for example git worktrees at 5c0d8e5, 69c6625 and the
 current commit). Each is run in its own Python process, so their modules never mix. Conditions:
 
   eval_eps1_seed3, eval_eps1_seed4   evaluation of the saved any-MTD checkpoint at epsilon 1.0
