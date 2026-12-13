@@ -29,8 +29,8 @@ def main():
     findings = register["findings"]
     (HERE / "tables").mkdir(exist_ok=True)
 
-    summary = [r"\begin{longtable}{@{}L{1.3cm}L{6.0cm}L{2.3cm}L{4.4cm}@{}}",
-               r"\caption{Evidence register summary. Full entries follow in \cref{tab:register-full}.}\label{tab:register-summary}\\",
+    summary = [r"\begin{longtable}{@{}L{1.7cm}L{5.8cm}L{2.3cm}L{4.2cm}@{}}",
+               r"\caption{Evidence register summary. Full entries, with sources and reproduction commands, are kept in \file{evidence/register.json}.}\label{tab:register-summary}\\",
                r"\toprule ID & Finding & Level & Status \\ \midrule \endfirsthead",
                r"\toprule ID & Finding & Level & Status \\ \midrule \endhead",
                r"\bottomrule \endfoot"]

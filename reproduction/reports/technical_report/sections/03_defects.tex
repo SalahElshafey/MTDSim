@@ -1,0 +1,220 @@
+\section{Defects in the Original Controller}
+\label{sec:defects}
+
+This section describes the defects that prevent the original implementation from supporting a
+feature study. Each is identified by its register entry (\cref{app:register}), which also records
+who first reported it.
+
+\subsection{Evaluation selects actions at random}
+\label{sec:epsilon}
+
+At commit \commit{5c0d8e5} the evaluation path calls the controller without an exploration rate,
+and the default is $\epsilon = 1$ (\finding{F-01}). Because a uniform draw is always below one, the
+controller returns a random action on every decision and the trained network is never evaluated. A
+test recorded 500 decisions without a single model call, and all 321 reproduction trials took the
+random branch. The evaluations produced by this code therefore measure a uniformly random MTD
+schedule and cannot show whether the controller learned anything. It is not certain that the
+published results were produced through this exact path, since uncommitted local changes cannot be
+ruled out, and this should be confirmed with the original authors.
+
+\subsection{Batch Normalization statistics collapse}
+\label{sec:bn}
+
+In inference, a BN layer normalises each unit with its stored moving mean $\mu$ and variance
+$\sigma^2$:
+\begin{equation}
+y = \gamma\,\frac{x-\mu}{\sqrt{\sigma^2+\varepsilon}} + \beta, \qquad \varepsilon = 0.001.
+\label{eq:bn}
+\end{equation}
+During training the stored variance is updated as $\sigma^2 \leftarrow 0.99\,\sigma^2 +
+0.01\,\sigma^2_{\text{batch}}$ \cite{ioffe2015batch}. The original replay function fits one sample
+at a time (\finding{F-10}), and a batch of one has zero variance, so the stored variance decays
+geometrically towards zero. Once it reaches zero, \cref{eq:bn} amplifies its input by about 31.6 at
+each affected layer.
+
+\Cref{fig:bn} confirms this in the saved checkpoints (\finding{F-02}). Four of the five BN layers
+store a variance of exactly zero in every unit of all five all-features models. The exception, BN2,
+follows the sequence-returning LSTM and normalises over the six time steps as well, so a single
+sample still has some variance. A controlled check on synthetic data reproduced the mechanism
+exactly: after 300 single-sample fits the four layers stored $0.049041 = 0.99^{300}$ in every unit,
+whereas fitting batches of 32 produced data-dependent variances.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=4.5pt, width=0.92\textwidth, height=5.2cm,
+  ymin=0, ymax=1.1, xtick={0,...,4},
+  xticklabels={BN0 (static), BN1 (static), BN2 (LSTM seq.), BN3 (LSTM), BN4 (fusion)},
+  ylabel={Units with zero variance},
+  yticklabel={\pgfmathparse{\tick*100}\pgfmathprintnumber{\pgfmathresult}\%},
+  ymajorgrids, grid style={linegrey!25},
+  legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=5, draw=none},
+  legend image code/.code={\fill[#1] (0cm,-0.08cm) rectangle (0.25cm,0.12cm);},
+  tick label style={font=\footnotesize}, label style={font=\small},
+]
+\addplot[fill=accentold!80, draw=none] table[x=layer_index,y=anyMTD]{figures/data/bn_zero_share.dat};
+\addplot[fill=accentold!55, draw=none] table[x=layer_index,y=CompleteTopologyShuffle]{figures/data/bn_zero_share.dat};
+\addplot[fill=accentnew!70, draw=none] table[x=layer_index,y=IPShuffle]{figures/data/bn_zero_share.dat};
+\addplot[fill=accentnew!40, draw=none] table[x=layer_index,y=OSDiversity]{figures/data/bn_zero_share.dat};
+\addplot[fill=linegrey!50, draw=none] table[x=layer_index,y=ServiceDiversity]{figures/data/bn_zero_share.dat};
+\legend{Any MTD, Topology shuffle, IP shuffle, OS diversity, Service diversity}
+\end{axis}
+\end{tikzpicture}
+\caption{Share of BN units whose stored moving variance is exactly zero, per layer, in the five
+saved all-features checkpoints.}
+\label{fig:bn}
+\end{figure}
+
+The consequence is visible in the controller's output (\finding{F-03}). Over the \num{7886} states
+recorded during reproduction, the any-MTD checkpoint chose ``no action'' in every state, with
+Q-values reaching \num{139151040}. The saved checkpoints are therefore numerically degenerate. This
+is a statement about these files rather than about whether the MTDShield method can learn.
+
+\subsection{``No action'' stops the simulation clock}
+\label{sec:noop}
+
+In the original defender loop, simulated time advances only inside the branch that deploys an MTD
+(\finding{F-04}). Choosing ``no action'' causes an immediate redraw at the same simulated time, and
+because SimPy is cooperative, the attacker cannot act in the meantime (\cref{fig:noop}). At
+$\epsilon = 1$ a random redraw soon selects an MTD, but a deterministic policy that prefers ``no
+action'' never does. With the saved checkpoint at $\epsilon = 0$, three runs stalled at time zero
+after more than \num{1000} decisions. In training, transitions are stored only when a deployment
+completes, so ``no action'' never receives a learning target (\finding{F-05}). The historical
+controller could not, therefore, learn to delay a deployment.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=4mm and 6mm, every node/.style={font=\footnotesize}]
+  \node[font=\small\bfseries,text=accentold] (h1) {Original};
+  \node[box,below=2mm of h1] (o1) {Measure $x_t$};
+  \node[box,right=of o1] (o2) {Choose $a_t$};
+  \node[decision,right=of o2] (o3) {$a_t>0$?};
+  \node[box,right=of o3] (o4) {Register MTD\\(twice)};
+  \node[box,right=of o4] (o5) {Wait interval};
+  \draw[arr] (o1) -- (o2); \draw[arr] (o2) -- (o3);
+  \draw[arr] (o3) -- node[note,above]{yes} (o4); \draw[arr] (o4) -- (o5);
+  \draw[oldarr] (o3.south) -- ++(0,-4mm) -| node[note,below,pos=0.25,text=accentold]{no: redraw at the same time} (o1.south);
+  \draw[arr] (o5.north) -- ++(0,3mm) -| (o1.north);
+
+  \node[font=\small\bfseries,text=accentnew,below=21mm of h1] (h2) {Corrected};
+  \node[box,below=2mm of h2] (n1) {Measure $x_t$};
+  \node[box,right=of n1] (n2) {Choose $a_t$};
+  \node[decision,right=of n2] (n3) {$a_t>0$?};
+  \node[box,right=of n3] (n4) {Register MTD\\(once)};
+  \node[box,right=of n4] (n5) {Wait interval};
+  \draw[arr] (n1) -- (n2); \draw[arr] (n2) -- (n3);
+  \draw[arr] (n3) -- node[note,above]{yes} (n4); \draw[arr] (n4) -- (n5);
+  \draw[newarr] (n3.south) -- ++(0,-4mm) -| node[note,below,pos=0.25,text=accentnew]{no: wait one interval} (n5.south);
+  \draw[arr] (n5.north) -- ++(0,3mm) -| (n1.north);
+\end{tikzpicture}
+\caption{The defender decision loop before and after correction. In the original, ``no action'' does
+not advance simulated time and each MTD is registered twice.}
+\label{fig:noop}
+\end{figure}
+
+\subsection{Transition construction}
+\label{sec:transitions}
+
+Several smaller defects affect how experience is recorded. Each chosen MTD is registered twice, so
+the next decision is ignored while the duplicate is queued (\finding{F-06}). The override that forces
+a deployment after a long idle period can draw an index one past the last valid technique
+(\finding{F-07}). The training loop calls the policy twice per step and uses only the second result
+(\finding{F-08}). The terminal flag is never set, so the end of an episode is treated as if it
+continued (\finding{F-09}). Finally, a deployment that is suspended or dropped for lack of a resource
+leaves no transition at all (\finding{F-18}).
+
+The correction records exactly one transition per decision, from the measurement at that decision to
+the measurement at the next, whatever happens to the chosen action in between. This is a
+decision-epoch formulation \cite{sutton1999between}; because decisions are almost periodic, a single
+discount per decision is a reasonable approximation. A transition still open when the time limit is
+reached is discarded rather than marked terminal, since a time limit is not a terminal state of the
+task \cite{pardo2018time}. One edge case remains: a compromise in the final interval before the
+horizon is treated as a time-limit ending.
+
+\subsection{The reward depends on the observed features}
+\label{sec:reward}
+
+The original reward normalises the current and next inputs against the range of values in replay
+memory and sums weighted differences, with weights of $-75$ for attack-path exposure, attack success
+rate, return on attack and risk, $+75$ for mean time to compromise (MTTC), shortest-path variability and IP variability, and
+zero for the rest. It has four problems. The weights are looked up by position in the selected
+feature list while the values are read from the full-width vector, so any feature subset reads the
+wrong inputs; for the ROA-only and risk-only models the reward is exactly zero (\finding{F-12}). Even
+when read correctly, the reward uses only the observed inputs, so removing a feature changes the
+objective as well as the information (\finding{F-13}). The normalisation bounds drift as the memory
+fills (\finding{F-15}), and nothing represents the cost of reconfiguring (\finding{F-14}).
+
+The corrected reward is computed from the full measurement $x_t$ of all eleven inputs, regardless of
+which subset $S$ the controller observes:
+\begin{equation}
+r_t = \sum_{f=1}^{11} w_f\left[\phi_f(x_{t+1,f}) - \phi_f(x_{t,f})\right] - c\,\mathbb{1}[a_t > 0],
+\qquad \phi_f(v) = \operatorname{clip}\!\left(v/\kappa_f,\, 0,\, 5\right),
+\label{eq:reward}
+\end{equation}
+where $w_f$ are the original weights, $\kappa_f$ are fixed reference scales (\cref{tab:features}) and
+$c$ is an optional cost per deployment. Every model in an ablation is then trained towards the same
+objective, and only its observation $o_t = g_S(x_t)$ differs (\cref{fig:reward-separation}). The
+candidate costs $c \in \{0, 1, 3\}$ are not yet empirically justified; one unit of reward corresponds
+to $1/75$ of a full reference-scale change in one weighted input. Analytically, the security term can
+be read as potential-based shaping \cite{ng1999policy} plus a small state reward, so the objective
+favours remaining in secure states rather than producing changes. This reading has not been tested.
+
+\begin{figure}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=4mm and 8mm, every node/.style={font=\footnotesize}]
+  \node[box] (x) {Measured inputs $x_t$\\(all 11)};
+  \node[oldbox,right=12mm of x,yshift=8mm] (os) {Observation $o_t$\\(subset $S$, others 0)};
+  \node[oldbox,right=of os] (ro) {Original reward:\\weights by position in $S$,\\values from $o_t$};
+  \node[oldbox,right=of ro] (qo) {Objective changes\\with $S$; misread\\for subsets};
+  \node[newbox,right=12mm of x,yshift=-8mm] (on) {Observation\\$o_t = g_S(x_t)$};
+  \node[newbox,right=of on] (rn) {Corrected reward\\on all 11 inputs,\\read by name};
+  \node[newbox,right=of rn] (qn) {Same objective\\for every $S$};
+  \draw[arr] (x) |- (os); \draw[oldarr] (os) -- (ro); \draw[oldarr] (ro) -- (qo);
+  \draw[arr] (x) |- (on);
+  \draw[newarr] (x.south) |- ++(0,-12mm) -| (rn.south);
+\end{tikzpicture}}
+\caption{Original (top) and corrected (bottom) reward. In the corrected design the reward is computed
+from the full measurement, and only the network's input depends on the feature subset.}
+\label{fig:reward-separation}
+\end{figure}
+
+\subsection{Input measurement}
+\label{sec:observation}
+
+Training and evaluation each carried their own copy of the measurement code, and training divided
+the MTTC input by ten while evaluation did not (\finding{F-16}). Both now call a single shared
+function. The inputs were also passed to the network unscaled, with magnitudes ranging from below one
+to several thousand (\finding{F-17}); the correction divides each by a fixed reference scale and clips
+the result, so that an input has the same meaning throughout training and evaluation.
+
+Some input definitions are questionable but are themselves under study, so they have been
+documented rather than changed. The attack-type input reads the attacker's current action directly
+from the simulator, and when it was withheld the original code raised an error (\finding{F-19}). Host
+compromise ratio, attack success rate and MTTC count only attacks that began in the last 60 time
+units, which leaves them at zero in 76\% of recorded states (\finding{F-24}). The six heterogeneous
+time inputs are fed to the LSTM as if they formed one sequence (\finding{F-25}). The IP-variability
+input does not measure whether addresses changed (\finding{F-11}): IP shuffle records 45 addresses
+and complete topology shuffle 50, and the comparison logic means the value encodes which type of MTD
+last recorded addresses (\cref{tab:ipvar}). Because this input carries a reward weight of $+75$, it
+may bias a trained policy towards IP shuffle. This has not been tested, and changing the definition
+requires explicit authorisation.
+
+\begin{table}[ht]
+\centering\small
+\caption{IP variability after a sequence of operations (50 hosts; identical over five seeds).}
+\label{tab:ipvar}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Step & Recorded addresses & Addresses changed & Input value \\
+\midrule
+Initial & --- & 0\% & 0 \\
+After IP shuffle & 45 & 90\% & 1 \\
+No further change & 45 & 0\% & 1 \\
+After complete topology shuffle & 50 & 0\% & 0 \\
+After a second IP shuffle & 45 & 90\% & 1 \\
+After OS diversity & 45 & 0\% & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}

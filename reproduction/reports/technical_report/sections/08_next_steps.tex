@@ -1,0 +1,47 @@
+\section{Next Steps and Conclusion}
+\label{sec:future}
+
+\Cref{fig:roadmap} shows the research stages. Reproduction and correction are complete for the scope
+described here; the pilot is the gate for all later stages.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=3mm and 4mm, every node/.style={font=\footnotesize},
+  done/.style={box,draw=accentnew,fill=accentnew!12,text width=2.6cm,minimum height=11mm},
+  part/.style={box,draw=accentnew,fill=white,text width=2.6cm,minimum height=11mm},
+  plan/.style={box,draw=linegrey,dashed,fill=white,text width=2.6cm,minimum height=11mm}]
+  \node[done] (s1) {\textbf{1} Historical reproduction};
+  \node[part,right=of s1] (s2) {\textbf{2} Correction and verification};
+  \node[plan,right=of s2] (s3) {\textbf{3} Full-feature pilot};
+  \node[plan,right=of s3] (s4) {\textbf{4} Feature inventory and observability};
+  \node[plan,below=6mm of s4] (s5) {\textbf{5} Grouped ablation};
+  \node[plan,left=of s5] (s6) {\textbf{6} Individual ablation};
+  \node[plan,left=of s6] (s7) {\textbf{7} Joint ablations};
+  \node[plan,left=of s7] (s8) {\textbf{8} Defender-observable representation};
+  \node[plan,below=6mm of s8] (s9) {\textbf{9} Robustness evaluation};
+  \node[plan,right=of s9] (s10) {\textbf{10} Analysis and write-up};
+  \draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (s3); \draw[arr] (s3) -- (s4);
+  \draw[arr] (s4) -- (s5); \draw[arr] (s5) -- (s6); \draw[arr] (s6) -- (s7); \draw[arr] (s7) -- (s8);
+  \draw[arr] (s8) -- (s9); \draw[arr] (s9) -- (s10);
+  \node[note,above=1mm of s3] {gate: controller learns};
+\end{tikzpicture}
+\caption{Research stages. Filled: complete. Solid outline: implemented and tested but not yet
+validated by training. Dashed: planned.}
+\label{fig:roadmap}
+\end{figure}
+
+The immediate steps are to agree the pilot settings and decisions D-1 to D-3 with the supervisor,
+then to run the deployment-cost sweep and the three-seed pilot and share the results before any
+further work. In parallel, and without training, the reproduction discrepancy can be resolved and
+the feature inventory completed. Later versions of this report will add the pilot results, including
+learning curves, Batch Normalization statistics after retraining, action distributions, compromise
+trajectories and the trade-off between compromise and MTD time, followed by the ablation results.
+
+The question of how state representation affects an adaptive MTD controller can only be answered
+with a controller whose decisions depend on its state. The work reported here shows that the
+original implementation did not provide one: its evaluations were random, its checkpoints
+degenerate, and its training and reward could not support a valid feature comparison. Eleven
+switchable corrections now address these defects while preserving the historical behaviour, and the
+corrected reward is independent of the observed features, as the ablation requires. Whether the
+corrected controller learns remains the central open question, and the pilot designed to answer it
+awaits supervisor approval.

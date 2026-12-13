@@ -1,0 +1,76 @@
+\section{Corrections and Verification}
+\label{sec:corrections}
+
+\subsection{Corrections}
+
+Each correction is a named switch in \code{CORRECTIONS} (\file{mtdnetwork/mtdai/mtd_ai.py}) and is
+off by default, so the default code path remains the historical one. The pilot configuration turns
+all eleven on. Two dependencies are enforced: per-decision transitions require that ``no action''
+waits, and the corrected reward requires per-decision transitions. An unknown or unsatisfied switch
+raises an error rather than being silently ignored. \Cref{tab:corrections} summarises the
+corrections; none has yet been validated by training.
+
+\begin{table}[ht]
+\centering\small
+\caption{Corrections at commit \commit{\headcommit}. All are off by default.}
+\label{tab:corrections}
+\begin{tabularx}{\textwidth}{@{}L{4.1cm}L{1.6cm}X@{}}
+\toprule
+Switch & Finding & Change \\
+\midrule
+\code{no_action_waits} & F-04 & ``No action'' waits one decision interval instead of redrawing \\
+\code{register_once} & F-06 & Each chosen MTD is registered once \\
+\code{bounded_override} & F-07 & The override draws only valid techniques \\
+\code{single_policy_draw} & F-08 & One policy call per training step \\
+\code{terminal_transitions} & F-09 & The terminal flag is set at compromise \\
+\code{batched_replay} & F-02, F-10 & The whole minibatch is fitted in one call \\
+\code{log_decisions} & --- & Each decision is logged with its Q-values (diagnostic only) \\
+\code{consistent_state} & F-16 & Training measures MTTC as evaluation does \\
+\code{scale_inputs} & F-17 & Inputs are scaled by fixed reference values and clipped \\
+\code{decision_transitions} & F-05, F-18 & One transition is stored per decision \\
+\code{fixed_reward} & F-12--F-15 & The reward of \cref{eq:reward} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A few changes are not behind a switch because they alter no path that previously ran without error.
+Input measurement now lives in one shared module (\file{mtdnetwork/mtdai/observation.py}), a
+withheld attack type returns an ``unknown'' code instead of raising an error, and a dead
+attack-code table was removed. Evaluation gained two baselines: \emph{always deploy}, which picks a
+random MTD at every decision, and \emph{never deploy}, which relies only on the forced override. The
+pilot runner (\file{experiments/pilot/run_pilot.py}) compares the controller with these baselines on
+paired scenarios and refuses to start until the settings are recorded as approved by the supervisor.
+
+\subsection{Verification}
+\label{sec:verification}
+
+Two test suites pass at commit \commit{\headcommit}: 19 tests of the corrections and 35 tests that
+confirm the historical defects still occur on the default path. The second suite would therefore
+fail if any correction leaked into the historical behaviour. The tests check mechanisms on small
+cases; they do not show that the corrected controller learns.
+
+To confirm that the refactoring changed nothing with the corrections off, the same seeded
+simulations were run at the historical commit and at both later commits, and fingerprints of the
+attack records, MTD records and final trained weights were compared (\cref{tab:equivalence}). All
+were identical. The conditions at $\epsilon = 0.5$ exercise the greedy branch, so the network and the
+shared measurement code are on the compared path, and identical training weights show that the same
+transitions were stored with the same rewards in the same order. This demonstrates equivalence for
+five conditions on one small network, not in general.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Equivalence check with all corrections off (40 nodes). Fingerprints are the first 16 hex
+digits of SHA-256 and are identical at \commit{5c0d8e5}, \commit{36d2fb0} and \commit{8e6ab73}.}
+\label{tab:equivalence}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Condition & Compared & Fingerprint \\
+\midrule
+Evaluation, $\epsilon=1$, seed 3 & attack / MTD records & \code{afa300353dfabb99} / \code{72a2685bfa45e07f} \\
+Evaluation, $\epsilon=1$, seed 4 & attack / MTD records & \code{919fed6c5285fd3b} / \code{2416b44d74718e94} \\
+Evaluation, $\epsilon=0.5$, seed 5 & attack / MTD records & \code{bf039b3f32f20442} / \code{8674651909862623} \\
+Training, $\epsilon=1$, seed 9 & final weights & \code{8ba4404c7924a770} \\
+Training, $\epsilon=0.5$, seed 10 & final weights & \code{d06014ebd3792152} \\
+\bottomrule
+\end{tabular}
+\end{table}

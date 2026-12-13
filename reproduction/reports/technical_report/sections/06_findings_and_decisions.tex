@@ -1,0 +1,43 @@
+\section{Findings and Open Decisions}
+\label{sec:findings}
+
+\subsection{Summary of findings}
+
+The evidence supports five conclusions. The historical evaluations produced by this code select
+actions uniformly at random. The saved all-features checkpoints are numerically degenerate, and the
+mechanism has been confirmed. The historical training loop could not learn when to wait and trained
+the subset models on misread rewards. The historical simulator and metrics are reproduced
+statistically, subject to the documentation discrepancy noted in \cref{sec:baseline}. Finally, the
+corrections are implemented and tested, and the historical behaviour is preserved when they are off.
+
+The evidence does not show that the MTDShield method cannot learn, since it concerns these files and
+this code only. Nor does it show that the corrected controller learns or defends better than any
+baseline, because it has not yet been trained. No valid statement about the effect of any feature on
+defensive performance can be made at this stage.
+
+\subsection{Decisions required}
+\label{sec:pending-decisions}
+
+\Cref{tab:decisions} lists the decisions needed before the corrected controller is trained, with the
+author's recommendation for discussion.
+
+\begin{table}[ht]
+\centering\small
+\caption{Open decisions and recommendations.}
+\label{tab:decisions}
+\begin{tabularx}{\textwidth}{@{}L{0.7cm}L{4.0cm}X@{}}
+\toprule
+ID & Decision & Recommendation \\
+\midrule
+D-1 & Pilot settings & Approve, with the stronger acceptance tests of \cref{sec:pilot-critique} \\
+D-2 & Deployment cost $c$ & Select by a sweep on a seed not used for evaluation \\
+D-3 & Attack-triggered decisions & Implement as an optional switch and pilot both modes if time allows \\
+D-4 & IP-variability definition & Decide before the ablation (keep, redefine as share of addresses changed, or drop) \\
+D-5 & 60-unit window for three inputs & Decide before the ablation (keep, cumulative, or longer) \\
+D-6 & Attack-path exposure target & Keep the current definition and document it \\
+D-7 & Time branch of the network & Replace the LSTM over six scalars with a dense branch for the ablation \\
+D-8 & Normalisation layer & Keep Batch Normalization with batched replay and inspect it after the pilot \\
+D-9 & Termination at 25\% compromised & Keep, and use time to compromise as the main outcome \\
+\bottomrule
+\end{tabularx}
+\end{table}

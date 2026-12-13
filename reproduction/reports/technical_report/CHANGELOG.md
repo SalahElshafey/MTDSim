@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0 (13 December 2026)
+
+- Condensed from 47 to 18 pages so that later results can be added without the report growing
+  unwieldy. Sections merged into eight: introduction, platform and baseline, defects, corrections
+  and verification, validity and pilot design, findings and decisions, state representation and
+  ablation plan, next steps and conclusion.
+- Layout aligned with the proposal and literature review: a title block in place of the cover page,
+  no version or status table, no contents, abbreviation or changelog pages; abbreviations are
+  defined at first use. The statement on AI tools follows the proposal's format and is shorter.
+- Prose rewritten in a formal register; lists and run-in labels reduced.
+- The evidence register appendix now shows the summary table; full entries stay in
+  `evidence/register.json`. Planned figures and the file inventory were removed from the PDF.
+- No change to the code described (`8e6ab73`) or to any reported value.
+
 ## 0.2.1 (13 December 2026)
 
 - Commits re-recorded under the author's name. The corrections commit previously cited as

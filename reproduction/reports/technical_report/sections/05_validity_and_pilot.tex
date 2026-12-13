@@ -1,0 +1,79 @@
+\section{Experimental Validity and Pilot Design}
+\label{sec:pilot}
+
+\subsection{Validity of the historical and planned results}
+\label{sec:validity}
+
+The most serious threat concerns the historical evaluations. Because every model was evaluated at
+$\epsilon = 1$, all feature-subset variants produced the same distribution of actions, and the
+differences between them reflect sampling variation in a random schedule rather than the effect of
+any feature. Greedy evaluation would not have rescued the comparison, since the checkpoints are
+degenerate, ``no action'' was never trained, and the subset models were trained on misread rewards.
+The corrections address each of these causes, and the corrected reward removes the confound between
+observation and objective by construction.
+
+Some threats remain. The forced override deploys a random MTD after 2000 time units without one, so
+``never deploy'' should be read as ``deploy only when forced''. Several outputs and inputs measure
+something other than their names suggest (\finding{F-11}, \finding{F-21}, \finding{F-23},
+\finding{F-24}), so ablating such an input measures the value of the implemented signal rather than
+the concept. Episodes end once a quarter of hosts are compromised, which censors the final
+compromised share near 0.25. The historical seeds are unknown, whereas every new run is seeded and
+all policies are evaluated on the same scenarios, so comparisons are paired. Finally, MTDSimTime is a
+stylised simulator with one attacker model, and the attack-type input is privileged information
+that a real defender would not hold, which limits how far any result can be generalised.
+
+\subsection{Purpose and proposed settings}
+
+The pilot asks a single question before any feature study: with all corrections enabled and all
+eleven inputs available, does a trained controller choose actions that depend on its inputs and
+defend better than an uninformed schedule? If it does not, an ablation would compare models that
+have not learned. \Cref{tab:pilot} lists the proposed settings, which are held in
+\file{experiments/pilot/pilot_config.json} and have not been run.
+
+\begin{table}[ht]
+\centering\small
+\caption{Proposed pilot settings (awaiting supervisor approval).}
+\label{tab:pilot}
+\begin{tabularx}{\textwidth}{@{}L{3.2cm}X@{}}
+\toprule
+Item & Proposed value \\
+\midrule
+Corrections and inputs & All eleven corrections; all eleven inputs \\
+Environment & 100 nodes, horizon 5000, decision interval 200, override after 2000 \\
+Training & Seeds 1--3; 150 episodes; $\epsilon$ from 1.0 to 0.05 (decay 0.98 per episode); batch 32 \\
+Deployment cost & $c = 1$ provisionally, chosen from $\{0, 1, 3\}$ by a short sweep \\
+Evaluation & 30 held-out scenario seeds shared by all policies \\
+Policies compared & Greedy controller; uniform random; always deploy; never deploy \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A seed passes when the controller leaves fewer hosts compromised than the uniform random policy (the
+upper bound of the 95\% paired interval is below zero), uses at most 25\% more MTD time, and
+chooses no single action in more than 95\% of its decisions. The study proceeds if at least two of
+the three seeds pass.
+
+\subsection{Limitations of the acceptance rule}
+\label{sec:pilot-critique}
+
+This rule is a minimum rather than evidence of good learning, and its weaknesses should be agreed
+before the pilot runs. Uniform random waits on a fifth of its decisions, so a controller can beat it
+simply by deploying more; a stronger test would require the controller not to be dominated by
+always-deploy on both compromise and MTD time. A 95\% limit on the most frequent action is a weak
+test of state dependence, and perturbing individual inputs would be more informative. Because the
+final compromised share is censored, the time to each compromise level is the more sensitive outcome.
+The deployment cost should be selected on a seed that is not reused for evaluation, to avoid
+selection bias. Three training seeds are few \cite{henderson2018deep}, so results should be reported
+per seed with their spread. Lastly, Dr Hong asked whether an attack event triggers an MTD; decisions
+are currently periodic only, and triggering decisions on attack events would change the environment
+and therefore requires approval.
+
+\subsection{Governance}
+\label{sec:governance}
+
+The pilot runner will not start while \code{approved_by_supervisor} is false, and this gate has not
+been altered. Two short execution checks were run during development: a 25-node, two-episode smoke
+test of the pipeline, using a temporary configuration marked as approved that was then deleted, and a
+two-episode timing run at the pilot size. Neither produced a result, and both are disclosed here for
+transparency. In hindsight, the smoke test should have been run without any approved file. No pilot
+training has been carried out.

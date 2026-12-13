@@ -1,0 +1,155 @@
+\section{Platform and Baseline Reproduction}
+\label{sec:baseline-platform}
+
+\subsection{Repository and environment}
+\label{sec:environment}
+
+The repository \file{SalahElshafey/MTDSim} is a fork of \file{marc-la/MTDSim}. The historical
+MTDShield implementation is taken at commit \commit{5c0d8e5} (3 December 2024). The author's work
+is on branch \file{pilot/no-action-fix}: the reproduction harness and first corrections
+(\commit{e897d6d}, \commit{36d2fb0}) and the remaining corrections (\commit{8e6ab73}). Branch
+\texttt{main} holds Labouchardiere's dissertation work, which restructures the package and repairs
+the simulator; it is not the original implementation and is not used as the baseline. All executed
+evidence was produced with Python 3.11, TensorFlow 2.17.1 and Keras 3.5.0 on CPU
+(\file{evidence/environment.txt}). The original machine's environment was not recorded, so numerical
+identity with it cannot be claimed.
+
+\subsection{Simulator and controller}
+\label{sec:architecture}
+
+MTDSimTime is a discrete-event simulation in SimPy (\cref{fig:architecture}). An attacker moves
+through scanning, enumeration, exploitation and brute force across a layered network, while the
+defender triggers MTD operations that occupy a network-layer or application-layer resource. An MTD
+whose resource is busy is suspended or dropped. The network counts as compromised once more than
+25\% of hosts are compromised; this threshold is hard-coded (\finding{F-22}). With the default
+settings the decision interval is $200 + \mathrm{Exp}(\text{mean } 0.5)$, so decisions are close to
+periodic.
+
+\begin{figure}[ht]
+\centering
+\input{figures/fig_architecture}
+\caption{MTDSimTime and the MTDShield controller at \commit{\headcommit}. At each decision point the
+controller measures the eleven inputs, forms its observation and chooses an action; in training it
+also stores a transition with a reward computed from the full measurement.}
+\label{fig:architecture}
+\end{figure}
+
+The controller's Q-network has two branches (\cref{fig:network}). The static branch takes the five
+static inputs through dense layers; the time branch treats the six time inputs as a sequence of
+length six and passes it through two long short-term memory (LSTM) layers \cite{hochreiter1997long}. Every
+hidden block is followed by Batch Normalization (BN) \cite{ioffe2015batch}. Actions are chosen $\epsilon$-greedily: if a
+uniform draw $u$ satisfies $u \le \epsilon$, a random action is returned without evaluating the
+network. Training follows Double DQN \cite{vanhasselt2016deep} with a replay memory of 2000
+transitions \cite{lin1992self}, minibatches of 32 and $\gamma = 0.95$:
+\begin{equation}
+y_t = r_t + \gamma\, Q_{\theta^-}\!\left(o_{t+1}, \arg\max_{a} Q_{\theta}(o_{t+1},a)\right),
+\qquad y_t = r_t \text{ at a terminal transition.}
+\label{eq:ddqn}
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=4mm and 5mm, every node/.style={font=\footnotesize}]
+  \node[box] (si) {Static input\\(5)};
+  \node[box,right=of si] (d1) {Dense 128\\ReLU};
+  \node[oldbox,right=of d1] (b0) {BN0};
+  \node[box,right=of b0] (d2) {Dense 64\\ReLU};
+  \node[oldbox,right=of d2] (b1) {BN1};
+  \node[box,right=of b1] (dr1) {Dropout\\0.3};
+
+  \node[box,below=12mm of si] (ti) {Time input\\(6\,$\times$\,1)};
+  \node[box,right=of ti] (l1) {LSTM 64\\sequences\\ReLU};
+  \node[box,draw=accentold,fill=white,right=of l1] (b2) {BN2};
+  \node[box,right=of b2] (l2) {LSTM 32\\ReLU};
+  \node[oldbox,right=of l2] (b3) {BN3};
+  \node[box,right=of b3] (dr2) {Dropout\\0.3};
+
+  \node[box,right=8mm of $(dr1)!0.5!(dr2)$] (cat) {Concat\\(96)};
+  \node[box,right=of cat] (d3) {Dense 64\\ReLU};
+  \node[oldbox,right=of d3] (b4) {BN4};
+  \node[box,below=of b4] (out) {Dropout 0.3\\Dense 5\\$Q(o,a)$};
+
+  \foreach \a/\b in {si/d1,d1/b0,b0/d2,d2/b1,b1/dr1,ti/l1,l1/b2,b2/l2,l2/b3,b3/dr2,cat/d3,d3/b4,b4/out}
+    \draw[arr] (\a) -- (\b);
+  \draw[arr] (dr1.east) -- (cat);
+  \draw[arr] (dr2.east) -- (cat);
+\end{tikzpicture}}
+\caption{The MTDShield Q-network. Shaded red: Batch Normalization layers whose stored moving variance
+is zero in every unit of the saved checkpoints. Outlined red: BN2, whose variance is small but not zero
+(\cref{sec:bn}).}
+\label{fig:network}
+\end{figure}
+
+\subsection{Baseline reproduction}
+\label{sec:baseline}
+
+The historical results for the all-features model were reproduced statistically by rerunning the
+saved checkpoint at the historical $\epsilon = 1$, with 150 nodes and a horizon of \num{15000} time
+units, at MTD intervals of 200, 100 and 50. No model was retrained. Nine metrics were compared at
+five compromise checkpoints, and a comparison was counted as consistent when the 95\% interval for
+the difference in means included zero. Because the controller is never consulted at $\epsilon = 1$
+(\cref{sec:epsilon}), this validates the simulator, attacker and metric pipeline, not a learned
+policy.
+
+\begin{table}[ht]
+\centering\small
+\caption{Reproduction trials and consistent comparisons (of 45) by source. Historical trial counts:
+\num{1623}, \num{1923} and \num{1500} at intervals 200, 100 and 50.}
+\label{tab:reproduction}
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+& \multicolumn{2}{c}{Narrative report} & \multicolumn{2}{c}{Committed artefacts} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Interval & Trials & Consistent & Trials & Consistent \\
+\midrule
+200 & 201 & 45 & 284 & 44 \\
+100 & 60 & 44 & 60 & 44 \\
+50 & 60 & 40 & 60 & 40 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:reproduction,fig:reproduction} summarise the result. At interval 200 the narrative report
+(\file{baseline_reproduction.md}) disagrees with its own committed comparison files (\finding{F-26}).
+The most likely explanation is that further trials were added and the narrative was not regenerated.
+The committed files are treated as the record. Under either version there is no material difference
+from the historical distributions. The historical seeds were not recorded (\finding{F-28}), so the
+reproduction is distributional only. Several output metrics also differ from their names
+(\finding{F-23}); for example, \code{time_to_compromise} is the mean duration of an attack action.
+They are retained for comparison, and new results will use the corrected measures stored alongside.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\textwidth, height=6.0cm,
+  ymin=-25, ymax=25, clip=true,
+  xmin=-0.6, xmax=8.6,
+  xtick={0,...,8},
+  xticklabels={ASR, TTC, HCR, MEF, APE, ROA, Risk, SPV, Ports},
+  ylabel={Reproduced vs historical (\%)},
+  ymajorgrids, grid style={linegrey!25},
+  legend style={font=\footnotesize, at={(0.02,0.97)}, anchor=north west, draw=none, fill=white},
+  tick label style={font=\footnotesize}, label style={font=\small},
+  extra y ticks={0}, extra y tick style={grid style={linegrey,thin}},
+]
+\addplot+[only marks, mark=o, color=linegrey, error bars/.cd, y dir=both, y explicit]
+  table[x expr=\thisrow{position}-0.22, y=rel_diff_pct, y error plus expr={min(\thisrow{rel_ci_plus},60)}, y error minus expr={min(\thisrow{rel_ci_minus},60)}]
+  {figures/data/reproduction_rel_i50.dat};
+\addplot+[only marks, mark=square, color=accentold, error bars/.cd, y dir=both, y explicit]
+  table[x=position, y=rel_diff_pct, y error plus expr={min(\thisrow{rel_ci_plus},60)}, y error minus expr={min(\thisrow{rel_ci_minus},60)}]
+  {figures/data/reproduction_rel_i100.dat};
+\addplot+[only marks, mark=triangle, color=accentnew, error bars/.cd, y dir=both, y explicit]
+  table[x expr=\thisrow{position}+0.22, y=rel_diff_pct, y error plus expr={min(\thisrow{rel_ci_plus},60)}, y error minus expr={min(\thisrow{rel_ci_minus},60)}]
+  {figures/data/reproduction_rel_i200.dat};
+\legend{Interval 50 ($n=60$), Interval 100 ($n=60$), Interval 200 ($n=284$)}
+\end{axis}
+\end{tikzpicture}
+\caption{Relative difference between reproduced and historical means at the 0.25 compromise
+checkpoint, with 95\% intervals. The axis is clipped at $\pm25\%$; the SPV intervals (whose
+historical mean is close to zero) and the ROA intervals extend beyond it. ASR: attack success rate;
+TTC: time to compromise; HCR: host compromise ratio; MEF: MTD execution frequency; APE: attack-path
+exposure; ROA: return on attack; SPV: shortest-path variability.}
+\label{fig:reproduction}
+\end{figure}

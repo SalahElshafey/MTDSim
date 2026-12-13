@@ -1,15 +1,14 @@
 \section{Reproduction Commands}
 \label{app:commands}
 
-All commands run from the repository root unless stated. The report's own scripts are in
-\file{reproduction/reports/technical_report/scripts/} (abbreviated \texttt{TR/scripts} below). On
-Windows, use PowerShell with the same arguments and \texttt{python} from the project environment.
+All commands run from the repository root. The report's scripts are in
+\file{reproduction/reports/technical_report/scripts/}, abbreviated \texttt{TR/scripts} below. The
+full hashes of the commits cited are:
 
-\paragraph{Commits.}
 \begin{center}\small
 \begin{tabular}{@{}ll@{}}
 \toprule
-Short & Full hash \\
+Commit & Full hash \\
 \midrule
 \commit{5c0d8e5} & \code{5c0d8e580d224dc5738830b3aea670ffd6f0b65d} \\
 \commit{e897d6d} & \code{e897d6d497f6a1998fe400e04b4b4f18e19313ef} \\
@@ -19,53 +18,27 @@ Short & Full hash \\
 \end{tabular}
 \end{center}
 
-\paragraph{Getting the code.} On Windows, enable long paths first, because some result files
-exceed the default path limit:
 \begin{lstlisting}[language=bash]
-git config --global core.longpaths true
+# Code (on Windows, run "git config --global core.longpaths true" first)
 git clone https://github.com/SalahElshafey/MTDSim.git
-cd MTDSim
-git switch pilot/no-action-fix
-\end{lstlisting}
+cd MTDSim && git switch pilot/no-action-fix
 
-\paragraph{Environment.}
-\begin{lstlisting}[language=bash]
-python3.11 -m venv venv && . venv/bin/activate
-grep -v -E '^(tensorflow-intel|colorama)' reproduction/environment/requirements.lock.txt > /tmp/req.txt
-pip install -r /tmp/req.txt
-\end{lstlisting}
-(The two excluded packages are Windows-only; on Windows install the lock file unchanged.)
+# Tests (Section 4)
+python -m pytest experiments/pilot/tests reproduction/tests -q
 
-\paragraph{Tests (\cref{sec:verification}).}
-\begin{lstlisting}[language=bash]
-python -m pytest experiments/pilot/tests -q
-python -m pytest reproduction/tests -q
-\end{lstlisting}
-
-\paragraph{Historical equivalence (\cref{sec:equivalence}).}
-\begin{lstlisting}[language=bash]
+# Historical equivalence (Section 4)
 git worktree add --detach ../orig 5c0d8e5
 git worktree add --detach ../pilot 36d2fb0
 python TR/scripts/check_equivalence.py ../orig ../pilot .
-\end{lstlisting}
 
-\paragraph{Diagnostics and figure data (\cref{sec:defects}).}
-\begin{lstlisting}[language=bash]
+# Diagnostics and figure data (Section 3)
 python reproduction/scripts/inspect_batchnorm.py
 python TR/scripts/demonstrate_batchnorm_mechanism.py
 python TR/scripts/diagnose_ip_variability.py --seeds 1 2 3 4 5
 python TR/scripts/diagnose_attack_type.py ../orig ../pilot .
 python TR/scripts/extract_figure_data.py
-python TR/scripts/build_register.py
 \end{lstlisting}
 
-\paragraph{Pilot (\cref{sec:pilot}).} Not run. The runner exits unless
-\code{approved_by_supervisor} is true in \file{experiments/pilot/pilot_config.json}; the steps are in
-\file{experiments/pilot/README.md}. The approval flag must only be set by the author after the
-supervisor has approved the settings, with the date in \code{approval_note}.
-
-\paragraph{Report.}
-\begin{lstlisting}[language=bash]
-cd reproduction/reports/technical_report
-latexmk main.tex        # PDF in build/main.pdf
-\end{lstlisting}
+The pilot has not been run. Its runner exits unless \code{approved_by_supervisor} is true in
+\file{experiments/pilot/pilot_config.json}, which is set only after the supervisor has approved the
+settings.

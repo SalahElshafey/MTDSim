@@ -1,7 +1,7 @@
 # MTDShield technical research report
 
-A living LaTeX report: *MTDShield: Baseline Reproduction, Controller Validation and State
-Representation Analysis*. It records the evidence behind the controller corrections and the
+A living LaTeX report: *Validating the MTDShield Controller for State Representation Analysis:
+Baseline Reproduction, Defect Analysis and Corrections*. It records the evidence behind the controller corrections and the
 proposed pilot. It is a technical record, separate from the dissertation.
 
 ## Build
@@ -22,9 +22,9 @@ the IEEEtran package works the same way.
 | Path | Content |
 |---|---|
 | `MTDShield_technical_report.pdf` | The compiled report (current version) |
-| `main.tex`, `preamble.tex` | Document and shared styles; version and date are set at the end of `preamble.tex` |
-| `sections/` | Front matter (`00_*`) and sections 1-15 |
-| `appendices/` | Evidence register, commands, planned figures, file inventory, changelog |
+| `main.tex`, `preamble.tex` | Document (title block and date in `main.tex`) and shared styles |
+| `sections/` | Use of AI tools (`00_front_matter.tex`) and sections 1-8 |
+| `appendices/` | Evidence register summary and reproduction commands |
 | `figures/` | TikZ figures; `figures/data/` holds the data behind every empirical plot |
 | `tables/` | Generated tables (do not edit by hand) |
 | `scripts/` | Data extraction, diagnostics and table generation |
@@ -34,9 +34,9 @@ the IEEEtran package works the same way.
 
 1. Add or change a finding in `evidence/register.json`, then run `python scripts/build_register.py`.
 2. When artefacts change, rerun `python scripts/extract_figure_data.py` from the repository root.
-3. Raise `\reportversion` and `\reportdate` in `preamble.tex`, and add an entry to `CHANGELOG.md`
-   and `appendices/E_report_changelog.tex`.
-4. Plot only data that exists. Figures awaiting data go in `appendices/C_planned_figures.tex`.
+3. Add an entry to `CHANGELOG.md`. The version is tracked there only; the PDF itself shows the
+   month on its title block, set in `main.tex`.
+4. Plot only data that exists. Results still to come are listed in Section 8 of the report.
 
 ## Rules kept in this report
 

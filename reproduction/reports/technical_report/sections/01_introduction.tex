@@ -1,0 +1,77 @@
+\section{Introduction}
+\label{sec:introduction}
+
+\subsection{Background}
+
+Moving target defence (MTD) changes properties of a running system, such as addresses, topology,
+operating systems or services, so that the information an attacker has gathered loses its value
+\cite{cho2020toward}. Its benefit depends on timing as much as on mechanism: reconfiguration that
+comes too late fails to interrupt an attack, while frequent reconfiguration imposes cost on the
+network and its users \cite{hong2018dynamic}. No single metric captures this trade-off
+\cite{enoch2018systematic}. Adaptive MTD therefore chooses actions from the current security
+situation, and reinforcement learning is a natural way to do so
+\cite{eghtesad2020adversarial,mcabee2021use,cao2024deep}.
+
+Within the University of Western Australia line of work, Zhang extended MTDSim into MTDSimTime by
+giving attacker and defender actions explicit durations \cite{zhang2023evaluating}. Tay built
+MTDShield on this simulator: a Double Deep Q-Network (DDQN) \cite{vanhasselt2016deep,mnih2015human}
+that chooses at each decision point between no action and one of four MTD techniques, using five
+``static'' and six ``time-series'' inputs \cite{tay2024using}. Ho trained variants of the same
+controller on subsets of those inputs \cite{ho2024using}.
+
+The state given to an agent determines what it can distinguish when it acts. A good representation
+keeps what matters for the decision and discards what does not \cite{lesort2018state,li2006towards},
+and more inputs do not necessarily give a better policy \cite{guyon2003introduction}. A network
+defender also observes only part of the true state \cite{kaelbling1998planning}, and some simulator
+inputs would be unavailable to a real defender or only as reliable as the intrusion detection behind
+them \cite{khraisat2019survey}.
+
+\subsection{Research question and approach}
+
+The project addresses the question:
+\begin{quote}
+\emph{How does the choice of state representation affect the security effectiveness and
+reconfiguration behaviour of a DDQN-based adaptive moving target defence controller?}
+\end{quote}
+The intended method is controlled feature ablation, in which the controller's inputs are varied
+while the architecture, environment, training settings and reward are held fixed. Two conditions
+must hold first. The controller must actually use its inputs, since removing an input cannot change
+a random or constant decision. Only the observation may change between conditions, since a reward
+computed from the observed inputs would change the objective along with the information. This
+report examines whether the original implementation met these conditions, records the corrections
+made where it did not, and sets out how the remaining question, whether the corrected controller
+learns, will be tested.
+
+\subsection{Current status}
+
+\Cref{tab:validation-status} summarises what has been established. The software corrections are
+tested and the historical behaviour is preserved, but no corrected controller has yet been trained,
+so nothing is known about its learning or defensive performance.
+
+\begin{table}[ht]
+\centering\small
+\caption{Validation status at commit \commit{\headcommit}.}
+\label{tab:validation-status}
+\begin{tabularx}{\textwidth}{@{}L{3.9cm}L{2.7cm}X@{}}
+\toprule
+Objective & Status & Evidence \\
+\midrule
+Correctness of the corrections & Tested & 54 automated tests pass (\cref{sec:verification}) \\
+Historical behaviour preserved & Tested, 5 conditions & Identical records and weights across three commits (\cref{sec:verification}) \\
+Historical results reproduced & Statistically & Distributions match at $\epsilon = 1$; seeds unknown (\cref{sec:baseline}) \\
+Stability of retraining & Not established & No retrained model inspected \\
+Learning and defensive performance & Not tested & Pilot awaiting approval (\cref{sec:pilot}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Evidence and attribution}
+\label{sec:evidence-levels}
+
+Each finding carries an identifier (F-01 to F-30) and one evidence level, recorded in the register
+(\cref{app:register}): \lvl{observed} (seen in an executed run, test or stored artefact),
+\lvl{source} (read from the code but not executed), \lvl{confirmed} (a prediction from the code
+checked by execution), \lvl{plausible} (consistent with the evidence but not separately tested) or
+\lvl{hypothesis}. Findings first reported by Labouchardiere \cite{labouchardiere2026evaluating} are
+attributed in the register. The original implementation is taken at commit \commit{5c0d8e5}
+\cite{bsubs2024mtdsim}; the author's work is on branch \file{pilot/no-action-fix}.

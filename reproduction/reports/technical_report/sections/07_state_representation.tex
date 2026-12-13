@@ -1,0 +1,66 @@
+\section{State Representation and Planned Ablation}
+\label{sec:feature-definitions}
+
+\subsection{The controller inputs}
+
+\Cref{tab:features} defines each of the eleven inputs by what the code actually computes, together
+with its reference scale, reward weight and a preliminary observability class. ``Defender'' means the
+input can be computed from the defender's own records, ``detection'' means it would require intrusion
+detection in a real network, and ``privileged'' means it relies on simulator state a defender could
+not observe. This classification is a starting point for planning and has not yet been reviewed.
+
+{\small
+\begin{longtable}{@{}L{2.6cm}L{1.1cm}L{5.3cm}L{0.8cm}L{0.8cm}L{2.0cm}@{}}
+\caption{Controller inputs as implemented. $\kappa$: reference scale; $w$: reward weight.}
+\label{tab:features}\\
+\toprule
+Input & Branch & Implemented measurement & $\kappa$ & $w$ & Observability \\
+\midrule
+\endfirsthead
+\toprule
+Input & Branch & Implemented measurement & $\kappa$ & $w$ & Observability \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Host compromise ratio & static & Hosts compromised by attacks begun in the last 60 time units, over all hosts & 1 & 0 & detection \\
+Attack-path exposure & static & Exposure averaged over all reachable hosts, as no target is set & 1 & $-75$ & defender \\
+Attack success rate & static & Recent compromises over port-scan events on attempted hosts & 1 & $-75$ & detection \\
+Return on attack & static & Return on attack of the latest exploited vulnerability & 10 & $-75$ & detection \\
+Risk & static & Risk of the latest exploited vulnerability & 10 & $-75$ & detection \\
+MTD frequency & time & Executed MTDs over the time from the first start to the last finish & 0.02 & 0 & defender \\
+MTTC & time & Mean duration of recent attack actions (not a time to compromise) & 10 & $+75$ & privileged \\
+Time since last MTD & time & Current time minus the last deployment time & 2000 & 0 & defender \\
+Shortest-path variability & time & Relative difference of the two smallest recorded path lengths & 10 & $+75$ & defender \\
+IP variability & time & Which MTD type last recorded addresses (\cref{tab:ipvar}) & 1 & $+75$ & defender \\
+Attack type & time & Attacker's current action code, or ``unknown'' if withheld & 7 & 0 & privileged \\
+\end{longtable}
+}
+
+The observation omits most of the simulator state, including which hosts are compromised and where
+the attacker is, so the control problem is partially observable \cite{kaelbling1998planning,mcabee2021use}.
+Two questions should be kept apart in the study: which inputs are present, a matter of feature
+selection \cite{guyon2003introduction}, and how they are encoded, a matter of representation
+\cite{lesort2018state}. The architecture also matters. Because the six time inputs are presented to
+the LSTM as one sequence, zeroing one of them changes a position in a pseudo-sequence rather than
+simply removing a signal, which is why a dense time branch is recommended (D-7). Inputs that rely on
+privileged information should be reported separately and excluded from the defender-observable
+representation, and the unresolved input definitions should be settled before the ablation begins.
+
+\subsection{Ablation method}
+\label{sec:ablation}
+
+The ablation applies only once the pilot has passed. For each feature subset, a controller is trained
+from scratch with the same reward, environment, hyperparameters and training seeds, and is evaluated
+on the same scenarios as the full-feature controller. The effect of a subset is the paired difference
+from the full-feature controller, summarised per training seed. Because each subset is retrained, the
+result measures the contribution of the removed inputs given the others, rather than an importance
+score for a single fixed model.
+
+The study will proceed from grouped ablations, which remove whole groups of related inputs, to
+individual ablations within the groups that matter, then to selected joint ablations for inputs that
+may compensate for one another, and finally to a defender-observable representation with all
+privileged inputs removed. Each condition will be reported on security effectiveness (time to each
+compromise level, treated as censored at the horizon, and the final compromised share) and
+reconfiguration behaviour (number and total time of MTDs, share of decisions that wait, and the
+action distribution), with intervals rather than single significance tests \cite{henderson2018deep}.

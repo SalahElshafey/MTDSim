@@ -3,65 +3,28 @@
 
 \begin{document}
 
-% ---------------------------------------------------------------- title page
-\begin{titlepage}
-\centering
-\vspace*{18mm}
-{\Large\bfseries MTDShield: Baseline Reproduction, Controller Validation\\[3pt]
-and State Representation Analysis\par}
-\vspace{6mm}
-{\large Technical Research Report --- Adaptive Moving Target Defence\par}
-\vspace{16mm}
-{\large Salaheldin Khaled Salaheldin Amin Elshafey (25227529)\par}
-\vspace{3mm}
-Master of Information Technology (Artificial Intelligence Specialisation)\\
-The University of Western Australia\par
-\vspace{8mm}
-Supervisor: Dr Jin Hong\par
-\vfill
-\begin{tabular}{@{}ll@{}}
-Report version & \reportversion \\
-Date & \reportdate \\
-Repository & \file{SalahElshafey/MTDSim}, branch \file{pilot/no-action-fix} \\
-Code described & commit \commit{\headcommit} \\
-Status & Living document; pilot experiment awaiting supervisor approval \\
-\end{tabular}
-\vspace{12mm}
-\end{titlepage}
-
-% ---------------------------------------------------------------- front matter
-\pagenumbering{roman}
 \input{sections/00_front_matter}
-
-\tableofcontents
-\clearpage
-\listoffigures
-\listoftables
-\clearpage
-\input{sections/00_abbreviations}
 \clearpage
 
-% ---------------------------------------------------------------- body
-\pagenumbering{arabic}
-\input{sections/01_executive_summary}
-\input{sections/02_research_background}
-\input{sections/03_experimental_environment}
-\input{sections/04_baseline_reproduction}
-\input{sections/05_controller_architecture}
-\input{sections/06_defect_analysis}
-\input{sections/07_corrective_changes}
-\input{sections/08_verification}
-\input{sections/09_experimental_validity}
-\input{sections/10_pilot_design}
-\input{sections/11_current_findings}
-\input{sections/12_state_representation}
-\input{sections/13_ablation_methodology}
-\input{sections/14_future_work}
-\input{sections/15_conclusion}
+\begin{center}
+{\large\bfseries Validating the MTDShield Controller for State Representation Analysis:\\
+Baseline Reproduction, Defect Analysis and Corrections\par}
+\vspace{4mm}
+Technical Report\\[1mm]
+Salaheldin Khaled Salaheldin Amin Elshafey (25227529)\par
+\end{center}
+\noindent Supervisor: Dr Jin Hong \hfill December 2026
+\vspace{2mm}
 
-\clearpage
-\phantomsection
-\addcontentsline{toc}{section}{References}
+\input{sections/01_introduction}
+\input{sections/02_platform_and_baseline}
+\input{sections/03_defects}
+\input{sections/04_corrections_and_verification}
+\input{sections/05_validity_and_pilot}
+\input{sections/06_findings_and_decisions}
+\input{sections/07_state_representation}
+\input{sections/08_next_steps}
+
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
@@ -69,8 +32,5 @@ Status & Living document; pilot experiment awaiting supervisor approval \\
 \appendix
 \input{appendices/A_evidence_register}
 \input{appendices/B_reproduction_commands}
-\input{appendices/C_planned_figures}
-\input{appendices/D_file_inventory}
-\input{appendices/E_report_changelog}
 
 \end{document}
