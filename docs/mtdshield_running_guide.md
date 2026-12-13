@@ -33,7 +33,7 @@ cd reproduction
 & $PY -m pytest tests -q -p no:cacheprovider -W ignore --basetemp=C:/Users/salah/.venvs/pt
 ```
 
-Expected: 9 passed, then 34 passed. The first suite checks the corrections; the second checks that
+Expected: 19 passed, then 35 passed. The first suite checks the corrections; the second checks that
 the original behaviour is unchanged when they are off.
 
 ## 3. Quick comparison (25 hosts, a few minutes)

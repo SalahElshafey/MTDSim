@@ -43,7 +43,7 @@ optimal and reconfiguration behaviour cannot differ between state representation
 
 Not changed, pending decisions: the reward weights, the LSTM input design (six different inputs fed
 as one sequence), the 25% stop, attack-triggered decisions, and the input definitions themselves
-(the 60-unit window, `ip_variability` reading 0 when the host count is unchanged). Changing an input's
+(the 60-unit window, and `ip_variability`, which records which kind of MTD last recorded addresses rather than whether they changed). Changing an input's
 definition is part of the feature study, not a platform fix.
 
 ## Evaluation
