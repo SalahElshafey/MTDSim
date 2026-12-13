@@ -1,31 +1,48 @@
 \documentclass[11pt,a4paper]{article}
 \input{preamble}
 
-\title{\textbf{MTDShield: Baseline Reproduction,\\Controller Validation and State Representation Analysis}\\[4pt]
-\large Technical Research Report --- Adaptive Moving Target Defence}
-\author{Salaheldin Elshafey (25227529)\\
-Master of Information Technology (Artificial Intelligence)\\ The University of Western Australia\\
-Supervisor: Dr Jin B.\ Hong}
-\date{Version \reportversion{} --- \reportdate{} --- repository commit \commit{\headcommit}}
-
 \begin{document}
-\maketitle
 
-\begin{abstract}
-\noindent This living technical report records the evidence behind a study of state representation in
-MTDShield, a Double Deep Q-Network (DDQN) controller for adaptive moving target defence (MTD) in the
-MTDSimTime simulator. It documents the reproduction of the historical baseline, the defects found in
-the original controller, their root causes, the switchable corrections now implemented, the
-regression evidence that the historical behaviour is preserved when the corrections are off, and the
-pilot experiment proposed to establish whether the corrected controller learns. As of this version,
-software correctness and historical equivalence have been verified for the conditions tested;
-\emph{learning effectiveness and defensive performance of the corrected controller have not been
-tested}, and the pilot awaits supervisor approval. No feature-ablation result exists yet.
-\end{abstract}
+% ---------------------------------------------------------------- title page
+\begin{titlepage}
+\centering
+\vspace*{18mm}
+{\Large\bfseries MTDShield: Baseline Reproduction, Controller Validation\\[3pt]
+and State Representation Analysis\par}
+\vspace{6mm}
+{\large Technical Research Report --- Adaptive Moving Target Defence\par}
+\vspace{16mm}
+{\large Salaheldin Khaled Salaheldin Amin Elshafey (25227529)\par}
+\vspace{3mm}
+Master of Information Technology (Artificial Intelligence Specialisation)\\
+The University of Western Australia\par
+\vspace{8mm}
+Supervisor: Dr Jin Hong\par
+\vfill
+\begin{tabular}{@{}ll@{}}
+Report version & \reportversion \\
+Date & \reportdate \\
+Repository & \file{SalahElshafey/MTDSim}, branch \file{pilot/no-action-fix} \\
+Code described & commit \commit{\headcommit} \\
+Status & Living document; pilot experiment awaiting supervisor approval \\
+\end{tabular}
+\vspace{12mm}
+\end{titlepage}
+
+% ---------------------------------------------------------------- front matter
+\pagenumbering{roman}
+\input{sections/00_front_matter}
 
 \tableofcontents
 \clearpage
+\listoffigures
+\listoftables
+\clearpage
+\input{sections/00_abbreviations}
+\clearpage
 
+% ---------------------------------------------------------------- body
+\pagenumbering{arabic}
 \input{sections/01_executive_summary}
 \input{sections/02_research_background}
 \input{sections/03_experimental_environment}
@@ -43,7 +60,9 @@ tested}, and the pilot awaits supervisor approval. No feature-ablation result ex
 \input{sections/15_conclusion}
 
 \clearpage
-\bibliographystyle{ieeetr}
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{IEEEtran}
 \bibliography{references}
 
 \clearpage

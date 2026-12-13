@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (13 December 2026)
+
+- Restructured to match the research proposal and literature review: title page, abstract,
+  statement on AI tools, lists of figures and tables, abbreviations and notation.
+- Research background rewritten with the adaptive-MTD and state-representation literature; IEEE
+  reference style (IEEEtran); bibliography aligned with the literature review.
+- New figures: reproduction workflow, reward/observation separation, defect dependencies.
+- Documented the terminal-transition edge case near the horizon.
+- Compiled PDF kept as `MTDShield_technical_report.pdf` (stable name; version on the title page).
+- No change to the code described (`816db80`).
+
 ## 0.1.0 (13 December 2026)
 
 - First version of the report, at repository commit `816db80` (local, not pushed).

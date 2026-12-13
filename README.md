@@ -2,6 +2,33 @@
 
 A time-based simulator used for evaluating Moving Target Defence (MTD) techniques.
 
+> **This fork: state representation in MTDShield.** Branch `pilot/no-action-fix` holds the work of
+> Salaheldin Elshafey (UWA, supervisor Dr Jin Hong) on how the inputs of the MTDShield DDQN
+> controller affect its security effectiveness and reconfiguration behaviour. Start with the
+> technical report and the sections below.
+
+## Research work in this fork
+
+| Where | What |
+|---|---|
+| [`reproduction/reports/technical_report/`](reproduction/reports/technical_report/) | The technical research report (LaTeX source and `MTDShield_technical_report.pdf`): defects found, corrections, verification, pilot design |
+| [`mtdnetwork/mtdai/`](mtdnetwork/mtdai/) | The controller. `mtd_ai.py` lists the switchable corrections (`CORRECTIONS`); `observation.py` measures the eleven inputs for training and evaluation |
+| [`mtdnetwork/operation/mtd_ai_training.py`](mtdnetwork/operation/mtd_ai_training.py), [`mtd_ai_operation.py`](mtdnetwork/operation/mtd_ai_operation.py) | Training and evaluation loops, with the corrections and the evaluation baselines |
+| [`experiments/pilot/`](experiments/pilot/) | The pilot experiment: configuration (awaiting supervisor approval), runner, tests |
+| [`reproduction/`](reproduction/) | Reproduction of the historical baseline: scripts, configurations, tests and the earlier investigation notes |
+| [`docs/mtdshield_running_guide.md`](docs/mtdshield_running_guide.md) | Step-by-step guide to running the original and corrected code |
+
+Every correction is off by default, so the simulator behaves exactly as the original unless a
+correction is switched on. Check the installation with:
+
+```
+python -m pytest experiments/pilot/tests reproduction/tests -q
+```
+
+Branches: `pilot/no-action-fix` is this work; commit `5c0d8e5` is the historical MTDShield
+reference; `main` holds Marc Labouchardiere's later work (APT attacker model) and is not the
+original code.
+
 ## Getting Started:
 
 1. Installing [conda](https://conda.io/projects/conda/en/latest/user-guide/install/index.html)

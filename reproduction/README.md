@@ -25,8 +25,9 @@ Check the environment first:
 
 ## Running the original code
 
-Use `main` (commit `5c0d8e5`), or `pilot/no-action-fix` with no `--corrections`, which behaves the
-same.
+Use the historical commit (`git switch --detach 5c0d8e5`), or `pilot/no-action-fix` with no
+`--corrections`, which behaves the same. Do not use `main`: in this fork it holds Marc
+Labouchardiere's later work, not the original code.
 
 ```powershell
 # One trial as the stored results were produced: epsilon 1.0, so every action is random

@@ -41,21 +41,25 @@ Attack type & time & Attacker's current process code 1--6, or 7 if withheld or u
 
 \subsection{Implications for the study}
 
-\begin{itemize}
-\item \textbf{Markov property.} The observation omits most of the simulator state (which hosts are
-  compromised, the attacker's position, pending MTDs), so the control problem is partially observable
-  \cite{kaelbling1998planning}. Removing an input may remove information that is not recoverable from
-  the others; adding history (for example, the previous observation) is a separate design variable.
-\item \textbf{Representation versus selection.} The study can vary which inputs are present
-  (selection \cite{guyon2003introduction}) or how they are encoded (representation
-  \cite{lesort2018state}). These should not be mixed in one comparison.
-\item \textbf{The time branch.} Because the six time inputs are fed to the LSTM as one sequence
-  (\finding{F-25}), zeroing one of them changes the meaning of a position in a pseudo-sequence. A
-  dense branch, or a genuine history of each input, would make ablations easier to interpret. This
-  changes the architecture and needs approval.
-\item \textbf{Privileged inputs.} Attack type and the MTTC input use information a real defender would
-  not have. Results with and without them should be reported separately.
-\item \textbf{Unresolved definitions.} IP variability (\cref{sec:ip-variability}), the 60-unit window
-  and attack-path exposure without a target should be decided before the ablation, because changing
-  them afterwards would invalidate the comparison.
-\end{itemize}
+The observation omits most of the simulator state, including which hosts are compromised, where
+the attacker is and which MTDs are pending, so the control problem is partially observable
+\cite{kaelbling1998planning,mcabee2021use}. Removing an input may therefore remove information that
+cannot be recovered from the others, and adding history, such as the previous observation, is a
+separate design variable that should not be confounded with input selection. More generally, the
+study can vary which inputs are present, a question of feature selection
+\cite{guyon2003introduction}, or how they are encoded, a question of representation
+\cite{lesort2018state,li2006towards}; the two should not be mixed within one comparison.
+
+The architecture also shapes what an ablation means. Because the six time inputs are fed to the
+LSTM as one sequence (\finding{F-25}), zeroing one of them changes the meaning of a position in a
+pseudo-sequence rather than simply removing a signal. A dense branch, or a genuine history of each
+input, would make ablation results easier to interpret, but either would change the architecture
+and requires approval (decision D-7).
+
+Two further points concern practical observability. Attack type and the MTTC input use information
+a real defender would not have, so results with and without them should be reported separately,
+and the defender-observable representation of Stage 8 should exclude them. Inputs that depend on
+detecting compromise are only as reliable as the detection behind them \cite{khraisat2019survey}.
+Finally, the unresolved definitions, namely IP variability (\cref{sec:ip-variability}), the 60-unit
+window and attack-path exposure without a target, should be settled before the ablation begins,
+because changing them afterwards would invalidate the comparison.

@@ -1,0 +1,36 @@
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+This report records the technical work that precedes a study of state representation in
+MTDShield, a Double Deep Q-Network (DDQN) controller for adaptive moving target defence in the
+MTDSimTime simulator. The study asks how the information supplied to the controller affects its
+security effectiveness and reconfiguration behaviour. Such a study is meaningful only if the
+controller's decisions depend on its inputs, and the investigation reported here found that this
+precondition was not met by the original implementation. The historical evaluation path selects
+every action uniformly at random, the saved checkpoints are numerically degenerate because of a
+Batch Normalization failure caused by single-sample training, a ``no action'' decision halts the
+simulation clock, and the reward function reads the wrong inputs whenever a feature subset is
+selected.
+
+The report documents the statistical reproduction of the historical baseline, the root cause of
+each defect and the evidence for it, and eleven switchable corrections that address them. With all
+corrections disabled the modified code reproduces the original behaviour exactly in the conditions
+tested, and 54 automated tests pass. The corrected reward is computed from every input on fixed
+scales, so that a feature ablation changes what the controller observes without changing what it
+is trained to achieve. A pilot experiment to establish whether the corrected controller learns an
+effective, state-dependent policy has been designed and critically examined, and awaits
+supervisor approval. No result on learning or defensive performance is reported in this version.
+
+\section*{Statement on the Use of AI Tools}
+\addcontentsline{toc}{section}{Statement on the Use of AI Tools}
+
+This is a technical record prepared for supervision. It is not submitted for assessment, and no
+part of it is intended for reuse in assessed work. Claude (Anthropic), an AI coding assistant, was
+used under the author's direction to inspect the repository, implement and test the corrections,
+run the diagnostics, and draft this report. The research question, the decision to validate the
+controller before any feature study, and the scope of the corrections were set by the author in
+consultation with the supervisor. Every numerical value in this report is traceable to a
+committed artefact, test or script listed in \cref{app:register}; no experimental result has been
+estimated or inferred.
+
+\clearpage

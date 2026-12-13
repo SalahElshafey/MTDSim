@@ -13,14 +13,17 @@ cd reproduction/reports/technical_report
 latexmk main.tex
 ```
 
-The PDF is written to `build/main.pdf`. `latexmk -C` removes the build files.
+The PDF is written to `build/main.pdf`; copy it to `MTDShield_technical_report.pdf` when a new
+version is committed. `latexmk -C` removes the build files. On Windows, MiKTeX or TeX Live with
+the IEEEtran package works the same way.
 
 ## Layout
 
 | Path | Content |
 |---|---|
+| `MTDShield_technical_report.pdf` | The compiled report (current version) |
 | `main.tex`, `preamble.tex` | Document and shared styles; version and date are set at the end of `preamble.tex` |
-| `sections/` | Sections 1-15 |
+| `sections/` | Front matter (`00_*`) and sections 1-15 |
 | `appendices/` | Evidence register, commands, planned figures, file inventory, changelog |
 | `figures/` | TikZ figures; `figures/data/` holds the data behind every empirical plot |
 | `tables/` | Generated tables (do not edit by hand) |

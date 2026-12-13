@@ -144,3 +144,6 @@ research-analysis/results/.~lock.3-combinations-ip-and-port-z-statistics.ods#
 
 # MTDShield pilot outputs
 experiments/pilot/output/
+
+# macOS
+.DS_Store

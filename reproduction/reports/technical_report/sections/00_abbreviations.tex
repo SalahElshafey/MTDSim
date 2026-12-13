@@ -1,0 +1,63 @@
+\section*{Abbreviations and Notation}
+\addcontentsline{toc}{section}{Abbreviations and Notation}
+
+\noindent\begin{minipage}[t]{0.38\textwidth}
+\small
+\begin{tabular}[t]{@{}L{1.4cm}L{4.1cm}@{}}
+\toprule
+Term & Meaning \\
+\midrule
+APE & Attack-path exposure \\
+ASR & Attack success rate \\
+BN & Batch Normalization \\
+CI & Confidence interval \\
+DDQN & Double Deep Q-Network \\
+HCR & Host compromise ratio \\
+LSTM & Long short-term memory \\
+MDP & Markov decision process \\
+MEF & MTD execution frequency \\
+MTD & Moving target defence \\
+MTTC & Mean time to compromise \\
+POMDP & Partially observable MDP \\
+RL & Reinforcement learning \\
+ROA & Return on attack \\
+SMDP & Semi-Markov decision process \\
+SPV & Shortest-path variability \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.58\textwidth}
+\small
+\begin{tabular}[t]{@{}L{1.4cm}L{6.8cm}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$t$ & Decision epoch (index of a decision point) \\
+$x_t$ & Full measurement of the eleven inputs at $t$ \\
+$S$ & Selected feature subset \\
+$g_S$ & Observation function for subset $S$ \\
+$o_t$ & Observation, $o_t = g_S(x_t)$ \\
+$a_t$ & Action: 0 no action; 1--4 an MTD technique \\
+$r_t$ & Reward for the transition from $t$ to $t+1$ \\
+$d_t$ & Terminal flag \\
+$\gamma$ & Discount factor per decision (0.95) \\
+$\epsilon$ & Exploration rate of the $\epsilon$-greedy policy \\
+$Q_\theta$, $Q_{\theta^-}$ & Online and target Q-networks \\
+$w_f$ & Reward weight of input $f$ \\
+$\kappa_f$ & Reference scale of input $f$ \\
+$\phi_f$ & Scaled input, $\operatorname{clip}(v/\kappa_f,0,5)$ \\
+$\Phi$ & Weighted security potential, $\sum_f w_f\phi_f$ \\
+$c$ & Deployment cost per MTD decision \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\vspace{8mm}
+\noindent\textbf{Commits.} \commit{5c0d8e5}: historical MTDShield reference (3 December 2024).
+\commit{e897d6d}, \commit{36d2fb0}: the author's reproduction harness and first corrections.
+\commit{816db80}: the remaining corrections (13 December 2026). Full hashes are given in
+\cref{app:commands}.
+
+\vspace{3mm}
+\noindent\textbf{Evidence levels.} \lvl{observed}, \lvl{source}, \lvl{confirmed},
+\lvl{plausible}, \lvl{hypothesis}; defined in \cref{sec:evidence-levels}.

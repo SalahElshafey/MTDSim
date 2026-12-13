@@ -5,6 +5,29 @@ All commands run from the repository root unless stated. The report's own script
 \file{reproduction/reports/technical_report/scripts/} (abbreviated \texttt{TR/scripts} below). On
 Windows, use PowerShell with the same arguments and \texttt{python} from the project environment.
 
+\paragraph{Commits.}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Short & Full hash \\
+\midrule
+\commit{5c0d8e5} & \code{5c0d8e580d224dc5738830b3aea670ffd6f0b65d} \\
+\commit{e897d6d} & \code{e897d6d497f6a1998fe400e04b4b4f18e19313ef} \\
+\commit{36d2fb0} & \code{36d2fb0f12d500f9d12149d08a875a502c59ae03} \\
+\commit{816db80} & \code{816db80b585db814b16bf4c6cdf9d04fe65341e7} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Getting the code.} On Windows, enable long paths first, because some result files
+exceed the default path limit:
+\begin{lstlisting}[language=bash]
+git config --global core.longpaths true
+git clone https://github.com/SalahElshafey/MTDSim.git
+cd MTDSim
+git switch pilot/no-action-fix
+\end{lstlisting}
+
 \paragraph{Environment.}
 \begin{lstlisting}[language=bash]
 python3.11 -m venv venv && . venv/bin/activate

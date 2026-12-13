@@ -15,7 +15,27 @@ compared at five compromise checkpoints (0.05 to 0.25); a comparison is \emph{co
 Because $\epsilon = 1$ (\finding{F-01}), this reproduces the behaviour of a \emph{uniformly random
 action schedule inside MTDSimTime}, not of a trained controller. It confirms that the environment,
 attacker and metric pipeline behave as they did historically; it says nothing about the learned
-policy.
+policy. \Cref{fig:repro-workflow} summarises the workflow.
+
+\begin{figure}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=5mm and 7mm, every node/.style={font=\footnotesize}]
+  \node[box] (ck) {Saved checkpoint\\\code{main_network_all_features.h5}};
+  \node[box,right=of ck] (ad) {Adapter\\(forwards two lost\\arguments, F-27)};
+  \node[box,right=of ad] (run) {Simulation trials\\$\epsilon = 1$, 150 nodes,\\horizon \num{15000}};
+  \node[box,right=of run] (cmp) {Compare with stored\\\code{final_trials}: 9 metrics\\$\times$ 5 checkpoints};
+  \node[box,right=of cmp] (out) {Consistent if the 95\%\\interval for the mean\\difference includes 0};
+  \node[box,below=of run] (int) {Intervals 200, 100, 50};
+  \node[box,below=of cmp] (hist) {Historical trials\\\num{1623}, \num{1923}, \num{1500}};
+  \draw[arr] (ck) -- (ad); \draw[arr] (ad) -- (run); \draw[arr] (run) -- (cmp); \draw[arr] (cmp) -- (out);
+  \draw[arr] (int) -- (run); \draw[arr] (hist) -- (cmp);
+\end{tikzpicture}}
+\caption{Baseline reproduction workflow (\file{reproduction/scripts/run_batch.py} and
+\file{compare_history.py}). The model is never consulted at $\epsilon = 1$, so the workflow
+validates the environment and metrics, not a learned policy.}
+\label{fig:repro-workflow}
+\end{figure}
 
 \subsection{Trial counts and a documentation discrepancy}
 

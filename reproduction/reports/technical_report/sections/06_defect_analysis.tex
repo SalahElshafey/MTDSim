@@ -179,7 +179,11 @@ measurement at that decision to the measurement at the next (\cref{fig:transitio
 decision-epoch, semi-Markov formulation \cite{sutton1999between}: the time between decisions is close
 to constant here (\cref{sec:environment}), so a single $\gamma$ per decision is a reasonable
 approximation. A transition still pending when the time limit is reached is dropped rather than
-stored as terminal, because a time limit is not a terminal state of the task \cite{pardo2018time}.
+stored as terminal, because a time limit is not a terminal state of the task \cite{pardo2018time}. Compromise is detected at the
+next decision point, so a compromise in the last interval before the horizon is treated as a
+time-limit ending, and a run without a horizon, which stops as soon as the attacker ends the
+simulation, never records its terminal transition. The pilot uses a fixed horizon, so only the
+first case applies to it (\lvl{source}).
 
 \begin{figure}[ht]
 \centering
@@ -235,6 +239,31 @@ with the original weights $w_f$, fixed reference scales $\kappa_f$ (\cref{tab:fe
 deployment cost $c$. The reward does not depend on $S$: every model in an ablation is trained on the
 same objective, and only what it observes differs. This removes \finding{F-12}, \finding{F-13} and
 \finding{F-15} by construction; \finding{F-14} is addressed only if $c>0$ is chosen.
+
+\Cref{fig:reward-separation} contrasts the two designs.
+
+\begin{figure}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=4mm and 8mm, every node/.style={font=\footnotesize}]
+  \node[box] (x) {Measured inputs $x_t$\\(all 11)};
+  \node[oldbox,right=12mm of x,yshift=8mm] (os) {Observation $o_t^{(S)}$\\(subset $S$, others 0)};
+  \node[oldbox,right=of os] (ro) {Original reward:\\weights by position in $S$,\\values from $o_t^{(S)}$};
+  \node[oldbox,right=of ro] (qo) {Objective changes\\with $S$; misread\\for subsets};
+  \node[newbox,right=12mm of x,yshift=-8mm] (on) {Observation $o_t^{(S)}$\\$= g_S(x_t)$};
+  \node[newbox,right=of on] (rn) {Corrected reward:\\$R(x_t,a_t,x_{t+1})$ on\\all 11, by name};
+  \node[newbox,right=of rn] (qn) {Same objective\\for every $S$};
+  \draw[arr] (x) |- (os); \draw[oldarr] (os) -- (ro); \draw[oldarr] (ro) -- (qo);
+  \draw[arr] (x) |- (on);
+  \draw[newarr] (x.south) |- ++(0,-12mm) -| (rn.south);
+  \node[note,below=1mm of on] {only the network sees $o_t$};
+\end{tikzpicture}}
+\caption{Original and corrected reward. In the original (top) the reward is computed from the
+observation, so changing the observed subset also changes, and for subsets corrupts, the
+training objective. In the corrected design (bottom) the reward is computed from the full
+measurement, and only the network's input depends on $S$.}
+\label{fig:reward-separation}
+\end{figure}
 
 \paragraph{Units of the deployment cost.} One unit of reward equals $1/75$ of a full reference-scale
 change in one weighted input (for example, risk changing by 10, or ROA by 10). The candidate values
@@ -306,9 +335,9 @@ that training and evaluation produce the same observation for the same simulator
   \node[font=\small\bfseries,text=accentnew,anchor=south west] at ([yshift=2mm]sim2.west |- ob.north) {After (all corrections on)};
   \draw[arr] (sim2) -- (mf); \draw[arr] (mf) |- (ob); \draw[arr] (mf) |- (rr); \draw[arr] (ob) -- (nn);
 \end{tikzpicture}
-\caption{Observation and reward pipeline before and after the corrections. With
-\code{consistent_state} off, the shared function still divides MTTC by 10 in training, which keeps the
-historical behaviour exactly.}
+\caption{Observation and reward pipeline before and after the corrections. With the
+\code{consistent_state} switch off, the shared function still divides MTTC by 10 in training, so
+the historical behaviour is kept exactly.}
 \label{fig:pipeline}
 \end{figure}
 
