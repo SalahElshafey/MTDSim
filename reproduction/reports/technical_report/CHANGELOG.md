@@ -8,7 +8,7 @@
   ablation plan, next steps and conclusion.
 - Layout aligned with the proposal and literature review: a title block in place of the cover page,
   no version or status table, no contents, abbreviation or changelog pages; abbreviations are
-  defined at first use. The statement on AI tools follows the proposal's format and is shorter.
+  defined at first use. The statement on AI tools was removed.
 - Prose rewritten in a formal register; lists and run-in labels reduced.
 - The evidence register appendix now shows the summary table; full entries stay in
   `evidence/register.json`. Planned figures and the file inventory were removed from the PDF.

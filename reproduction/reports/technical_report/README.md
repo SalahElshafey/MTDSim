@@ -23,7 +23,7 @@ the IEEEtran package works the same way.
 |---|---|
 | `MTDShield_technical_report.pdf` | The compiled report (current version) |
 | `main.tex`, `preamble.tex` | Document (title block and date in `main.tex`) and shared styles |
-| `sections/` | Use of AI tools (`00_front_matter.tex`) and sections 1-8 |
+| `sections/` | Sections 1-8 |
 | `appendices/` | Evidence register summary and reproduction commands |
 | `figures/` | TikZ figures; `figures/data/` holds the data behind every empirical plot |
 | `tables/` | Generated tables (do not edit by hand) |
