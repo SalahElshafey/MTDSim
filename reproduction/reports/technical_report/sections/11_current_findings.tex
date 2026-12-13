@@ -1,0 +1,58 @@
+\section{Current Findings and Pending Decisions}
+\label{sec:findings}
+
+\subsection{What the evidence supports}
+
+\begin{enumerate}
+\item The historical evaluations produced by this code use uniformly random action selection
+  (\finding{F-01}; strongly supported, best confirmed with the original authors).
+\item The five tested all-features checkpoints are numerically degenerate: four of five BN layers
+  store zero variance, and the any-MTD checkpoint prefers ``no action'' in every recorded state with
+  Q-values above $10^{8}$ (\finding{F-02}, \finding{F-03}). The mechanism is confirmed.
+\item The historical training loop could not have learned when to wait (\finding{F-04},
+  \finding{F-05}) and trained the subset models on misread rewards (\finding{F-12}).
+\item The historical environment and metrics are reproduced statistically at $\epsilon = 1$
+  (\cref{sec:baseline}), subject to the documentation discrepancy \finding{F-26}.
+\item The corrections are implemented and tested, and the historical behaviour is preserved when they
+  are off, for the conditions tested (\cref{sec:verification}).
+\end{enumerate}
+
+\subsection{What the evidence does not support}
+
+\begin{itemize}
+\item That the original MTDShield method cannot learn. The evidence concerns these checkpoints and
+  this code, not the method.
+\item That the corrected controller learns, or defends better than any baseline. It has not been
+  trained.
+\item Any statement about the effect of a feature on defence. No valid feature comparison exists.
+\end{itemize}
+
+\subsection{Decisions required from the supervisor}
+\label{sec:pending-decisions}
+
+{\small
+\begin{longtable}{@{}L{0.6cm}L{4.1cm}L{5.3cm}L{3.6cm}@{}}
+\caption{Open decisions. ``Proposal'' is the author's recommendation, for discussion.}
+\label{tab:decisions}\\
+\toprule
+ID & Decision & Options & Proposal \\
+\midrule
+\endfirsthead
+\toprule
+ID & Decision & Options & Proposal \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+D-1 & Pilot settings (\cref{sec:pilot}) & Approve as proposed; amend & Approve with the acceptance-rule changes of \cref{sec:pilot-critique} \\
+D-2 & Deployment cost $c$ & Fixed in advance; sweep $\{0,1,3\}$ on a separate seed & Sweep on a seed not used for evaluation \\
+D-3 & Attack-triggered decisions & Periodic only; also decide on attack events & Implement as a switch; pilot both if time allows \\
+D-4 & IP variability definition & Keep; redefine as share of addresses changed; drop & Decide before the ablation \\
+D-5 & 60-unit window for HCR, ASR, MTTC & Keep; cumulative; longer window & Decide before the ablation \\
+D-6 & Attack-path exposure target & All reachable hosts; a target node & Keep; document \\
+D-7 & Time branch & LSTM over six scalars; dense branch; true history & Dense branch for the ablation \\
+D-8 & Normalisation layer & BatchNorm with batched replay; LayerNorm; none & Keep BatchNorm, inspect after pilot \\
+D-9 & Termination at 25\% compromised & Keep; configurable & Keep; use time to compromise as outcome \\
+D-10 & Repository & Push corrections to \texttt{pilot/no-action-fix}; separate branch & Author's decision \\
+\end{longtable}
+}

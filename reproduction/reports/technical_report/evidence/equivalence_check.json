@@ -1,0 +1,96 @@
+{
+  "roots": [
+    "5c0d8e5",
+    "36d2fb0",
+    "816db80"
+  ],
+  "conditions": [
+    "eval_eps1_seed3",
+    "eval_eps1_seed4",
+    "eval_eps0.5_seed5",
+    "train_eps1_seed9",
+    "train_eps0.5_seed10"
+  ],
+  "fingerprints": {
+    "5c0d8e5": {
+      "eval_eps1_seed3": {
+        "attack_record": "afa300353dfabb99",
+        "attack_rows": 331,
+        "mtd_record": "72a2685bfa45e07f",
+        "mtd_rows": 13
+      },
+      "eval_eps1_seed4": {
+        "attack_record": "919fed6c5285fd3b",
+        "attack_rows": 331,
+        "mtd_record": "2416b44d74718e94",
+        "mtd_rows": 15
+      },
+      "eval_eps0.5_seed5": {
+        "attack_record": "bf039b3f32f20442",
+        "attack_rows": 335,
+        "mtd_record": "8674651909862623",
+        "mtd_rows": 15
+      },
+      "train_eps1_seed9": {
+        "weights": "8ba4404c7924a770"
+      },
+      "train_eps0.5_seed10": {
+        "weights": "d06014ebd3792152"
+      }
+    },
+    "36d2fb0": {
+      "eval_eps1_seed3": {
+        "attack_record": "afa300353dfabb99",
+        "attack_rows": 331,
+        "mtd_record": "72a2685bfa45e07f",
+        "mtd_rows": 13
+      },
+      "eval_eps1_seed4": {
+        "attack_record": "919fed6c5285fd3b",
+        "attack_rows": 331,
+        "mtd_record": "2416b44d74718e94",
+        "mtd_rows": 15
+      },
+      "eval_eps0.5_seed5": {
+        "attack_record": "bf039b3f32f20442",
+        "attack_rows": 335,
+        "mtd_record": "8674651909862623",
+        "mtd_rows": 15
+      },
+      "train_eps1_seed9": {
+        "weights": "8ba4404c7924a770"
+      },
+      "train_eps0.5_seed10": {
+        "weights": "d06014ebd3792152"
+      }
+    },
+    "816db80": {
+      "eval_eps1_seed3": {
+        "attack_record": "afa300353dfabb99",
+        "attack_rows": 331,
+        "mtd_record": "72a2685bfa45e07f",
+        "mtd_rows": 13
+      },
+      "eval_eps1_seed4": {
+        "attack_record": "919fed6c5285fd3b",
+        "attack_rows": 331,
+        "mtd_record": "2416b44d74718e94",
+        "mtd_rows": 15
+      },
+      "eval_eps0.5_seed5": {
+        "attack_record": "bf039b3f32f20442",
+        "attack_rows": 335,
+        "mtd_record": "8674651909862623",
+        "mtd_rows": 15
+      },
+      "train_eps1_seed9": {
+        "weights": "8ba4404c7924a770"
+      },
+      "train_eps0.5_seed10": {
+        "weights": "d06014ebd3792152"
+      }
+    }
+  },
+  "all_identical": true,
+  "note": "Generated 2026-12-13 by scripts/check_equivalence.py on three git worktrees; roots are the commits checked out. Python 3.11, TensorFlow 2.17.1, Keras 3.5.0, Linux x86_64, CPU."
+}

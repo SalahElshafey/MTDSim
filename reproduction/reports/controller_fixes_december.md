@@ -25,10 +25,20 @@ not. Evidence labelled **executed** was observed in a run or automated test in t
 | Training divides the MTTC input by 10, evaluation does not (MTDAI-13) | source | `consistent_state` |
 | A deployment that is suspended or dropped stores no transition, and waits and deployments cover different time spans (MTDAI-14) | source | `decision_transitions` |
 | `attack_type` raised an error whenever it was withheld (`attacker_sensitivity` < 1); it now reports 7 (unknown) | source | always |
-| `ip_variability` is 0 whenever the host count is unchanged: both of the compared lists are the previous one | source | not changed: an input definition, for the feature study |
+| `ip_variability` does not measure address change (see the erratum below) | executed | not changed: an input definition, for the feature study |
 
 With all corrections off, the cleaned code gives the same attack records (apart from random host
 UUIDs), MTD records and trained weights as commit `36d2fb0` for the same seeds (executed).
+
+## Erratum (13 December 2026)
+
+The first version of this report said `ip_variability` "is 0 whenever the host count is unchanged".
+That was imprecise. `technical_report/scripts/diagnose_ip_variability.py` (5 seeds, 50 hosts) shows the
+value depends only on which MTD last recorded addresses: after an IP shuffle it is 1, and stays 1 with
+no further change and after OS diversity; after a complete topology shuffle it is 0. IPShuffle records
+the addresses of non-exposed hosts only (45 of 50), so the comparison is position by position between
+lists in different orders; CompleteTopologyShuffle records every host, the lengths match, and the
+previous list is compared with itself. The technical report (finding F-11) gives the full account.
 
 ## Not yet established
 

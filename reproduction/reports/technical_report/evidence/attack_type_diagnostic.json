@@ -1,0 +1,14 @@
+{
+  "5c0d8e5": {
+    "result": "error",
+    "error": "UnboundLocalError: cannot access local variable 'current_attack_value' where it is not associated with a value"
+  },
+  "36d2fb0": {
+    "result": "error",
+    "error": "UnboundLocalError: cannot access local variable 'current_attack_value' where it is not associated with a value"
+  },
+  "816db80": {
+    "result": "value",
+    "attack_type": 7.0
+  }
+}

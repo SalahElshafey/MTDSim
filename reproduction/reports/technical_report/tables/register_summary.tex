@@ -1,0 +1,39 @@
+\begin{longtable}{@{}L{1.3cm}L{6.0cm}L{2.3cm}L{4.4cm}@{}}
+\caption{Evidence register summary. Full entries follow in \cref{tab:register-full}.}\label{tab:register-summary}\\
+\toprule ID & Finding & Level & Status \\ \midrule \endfirsthead
+\toprule ID & Finding & Level & Status \\ \midrule \endhead
+\bottomrule \endfoot
+\finding{F-01} & Evaluation runs at epsilon 1 (uniform random actions) & observed & Verified, Historically reproduced \\
+\finding{F-02} & BatchNorm moving variance exactly zero in four of five layers & observed; mechanism confirmed & Verified, Implemented, Regression-tested, Pending validation \\
+\finding{F-03} & Saved checkpoint chooses action 0 in every probe state; Q-values above 1e8 & observed & Verified \\
+\finding{F-04} & Action 0 does not advance simulated time & confirmed & Verified, Implemented, Regression-tested, Pending validation \\
+\finding{F-05} & No transition stored for action 0 & source; tested in correction & Implemented, Regression-tested, Pending validation \\
+\finding{F-06} & Each chosen MTD registered twice & confirmed & Verified, Implemented, Regression-tested \\
+\finding{F-07} & Override draws a strategy index one past the last & source; tested in correction & Implemented, Regression-tested \\
+\finding{F-08} & Training draws the policy twice per step & source & Implemented, Pending validation \\
+\finding{F-09} & done is always False & source & Implemented, Regression-tested, Pending validation \\
+\finding{F-10} & Replay fits one sample per call & confirmed & Implemented, Regression-tested, Pending validation \\
+\finding{F-11} & IP variability encodes the last MTD type, not address change & observed & Verified, Unresolved, Deferred to feature engineering \\
+\finding{F-12} & Reward reads the wrong positions for any feature subset & confirmed & Verified, Implemented, Regression-tested, Pending validation \\
+\finding{F-13} & Reward computed from the observed subset only & source & Implemented, Regression-tested, Pending validation \\
+\finding{F-14} & No deployment cost in the reward & source & Implemented, Pending supervisor approval \\
+\finding{F-15} & Reward normalised against changing replay memory; next series used as bounds & source & Implemented, Pending validation \\
+\finding{F-16} & Training divides MTTC by 10, evaluation does not & source; tested in correction & Implemented, Regression-tested \\
+\finding{F-17} & Raw, unscaled inputs & observed & Implemented, Regression-tested, Pending validation \\
+\finding{F-18} & Suspended or dropped deployments leave no transition & source; tested in correction & Implemented, Regression-tested \\
+\finding{F-19} & Withheld attack type raises UnboundLocalError & observed & Verified, Implemented \\
+\finding{F-20} & Two conflicting attack-code tables in evaluation & source & Implemented, Regression-tested \\
+\finding{F-21} & target\_node is None, so attack-path exposure averages all reachable hosts & confirmed & Verified, Deferred to feature engineering \\
+\finding{F-22} & Termination hard-coded at more than 25\% compromised & confirmed & Verified, Pending supervisor approval \\
+\finding{F-23} & Several output metrics do not match their names & confirmed & Verified, Implemented \\
+\finding{F-24} & HCR, ASR and MTTC count only the last 60 time units & observed & Verified, Deferred to feature engineering \\
+\finding{F-25} & Six unrelated time inputs fed to the LSTM as one sequence & source & Pending supervisor approval \\
+\finding{F-26} & Reproduction report disagrees with its committed artefacts & observed & Verified, Unresolved \\
+\finding{F-27} & Committed evaluation entry point raises TypeError & confirmed & Verified, Implemented \\
+\finding{F-28} & Historical runs unseeded & source & Verified \\
+\finding{F-29} & Shortest-path variability compares the two smallest lengths & confirmed & Verified, Deferred to feature engineering \\
+\finding{F-30} & Tay's released checkpoints use an 8/3 input layout; this code uses 5/6 & reported & Unresolved \\
+\finding{V-EQ} & Historical equivalence with corrections off & observed & Verified \\
+\finding{V-TEST} & Automated test suites & observed & Verified \\
+\finding{V-SMOKE} & Pilot pipeline smoke run & observed & Verified \\
+\end{longtable}

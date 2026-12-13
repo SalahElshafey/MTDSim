@@ -1,0 +1,467 @@
+\begin{longtable}{@{}L{2.4cm}L{12.0cm}@{}}
+\caption{Evidence register, full entries (source: \file{evidence/register.json}).}\label{tab:register-full}\\
+\toprule Field & Value \\ \midrule \endfirsthead
+\toprule Field & Value \\ \midrule \endhead
+\bottomrule \endfoot
+\multicolumn{2}{@{}l}{\finding{F-01}\quad\textbf{Evaluation runs at epsilon 1 (uniform random actions)}} \\* \addlinespace[2pt]
+Date & 2026-08 (ML); 2026-11 (SE) \\*
+Attribution & First recorded by ML (MTDAI-01); independently reproduced by SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{experiments/\allowbreak{}run.py: execute\_\allowbreak{}ai\_\allowbreak{}model}; \texttt{run\_\allowbreak{}trials.py}; \texttt{mtd\_\allowbreak{}ai.py: choose\_\allowbreak{}action} \\*
+Evidence & \texttt{reproduction/\allowbreak{}reports/\allowbreak{}epsilon\_\allowbreak{}diagnostics.md}; \texttt{reproduction/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}historical\_\allowbreak{}defects.py} \\*
+Reproduce & \texttt{pytest reproduction/\allowbreak{}tests -k epsilon} \\*
+Level & observed \\*
+Implication & Historical evaluations measure a random schedule; no learned behaviour was evaluated \\*
+Correction & Pilot evaluates the controller at epsilon 0 and random as a separate baseline \\*
+Status & Verified, Historically reproduced \\*
+Open question & Confirm with the original authors how published evaluations were run \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-02}\quad\textbf{BatchNorm moving variance exactly zero in four of five layers}} \\* \addlinespace[2pt]
+Date & 2026-08 (ML); 2026-12-13 per-layer detail (S13) \\*
+Attribution & ML (MTDAI-07); per-layer analysis and BN2 exception S13 \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtdnetwork/\allowbreak{}mtdai/\allowbreak{}mtd\_\allowbreak{}ai.py: create\_\allowbreak{}network, replay} \\*
+Evidence & \texttt{figures/\allowbreak{}data/\allowbreak{}batchnorm\_\allowbreak{}statistics.csv}; \texttt{evidence/\allowbreak{}batchnorm\_\allowbreak{}mechanism.json} \\*
+Reproduce & \texttt{python reproduction/\allowbreak{}scripts/\allowbreak{}inspect\_\allowbreak{}batchnorm.py}; \texttt{python scripts/\allowbreak{}demonstrate\_\allowbreak{}batchnorm\_\allowbreak{}mechanism.py} \\*
+Level & observed; mechanism confirmed \\*
+Implication & Inference amplifies each such layer by about 31.6; checkpoints numerically degenerate \\*
+Correction & batched\_replay \\*
+Status & Verified, Implemented, Regression-tested, Pending validation \\*
+Open question & Are BN statistics healthy after retraining? \\*
+Decision & D-8 (BatchNorm or LayerNorm) \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-03}\quad\textbf{Saved checkpoint chooses action 0 in every probe state; Q-values above 1e8}} \\* \addlinespace[2pt]
+Date & 2026-11 (SE) \\*
+Attribution & SE; ML reports policy degeneracy independently \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{new\_\allowbreak{}models/\allowbreak{}all\_\allowbreak{}features/\allowbreak{}main\_\allowbreak{}network\_\allowbreak{}all\_\allowbreak{}features.h5} \\*
+Evidence & \texttt{reproduction/\allowbreak{}manifests/\allowbreak{}observed\_\allowbreak{}state\_\allowbreak{}probe.json}; \texttt{figures/\allowbreak{}data/\allowbreak{}state\_\allowbreak{}probe\_\allowbreak{}summary.csv} \\*
+Reproduce & \texttt{python reproduction/\allowbreak{}scripts/\allowbreak{}probe\_\allowbreak{}saved\_\allowbreak{}policy.py} \\*
+Level & observed \\*
+Implication & The tested checkpoint cannot be used as a learned baseline \\*
+Correction & None (property of the file); retraining required \\*
+Status & Verified \\*
+Open question & Relative contribution of F-02 and F-05 not separated \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-04}\quad\textbf{Action 0 does not advance simulated time}} \\* \addlinespace[2pt]
+Date & 2026-08 (ML); 2026-11-11 executed (SE) \\*
+Attribution & ML (MTDAI-03); executed and tested by SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtdnetwork/\allowbreak{}operation/\allowbreak{}mtd\_\allowbreak{}ai\_\allowbreak{}operation.py: \_\allowbreak{}mtd\_\allowbreak{}trigger\_\allowbreak{}action}; \texttt{mtd\_\allowbreak{}ai\_\allowbreak{}training.py} \\*
+Evidence & \texttt{reproduction/\allowbreak{}reports/\allowbreak{}no\_\allowbreak{}op\_\allowbreak{}investigation.md} \\*
+Reproduce & \texttt{pytest reproduction/\allowbreak{}tests -k no\_\allowbreak{}operation} \\*
+Level & confirmed \\*
+Implication & Greedy evaluation stalls; waiting is not a learnable behaviour \\*
+Correction & no\_action\_waits \\*
+Status & Verified, Implemented, Regression-tested, Pending validation \\*
+Open question & None \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-05}\quad\textbf{No transition stored for action 0}} \\* \addlinespace[2pt]
+Date & 2026-08 (ML) \\*
+Attribution & ML (MTDAI-04); SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtdnetwork/\allowbreak{}operation/\allowbreak{}mtd\_\allowbreak{}ai\_\allowbreak{}training.py: \_\allowbreak{}mtd\_\allowbreak{}execute\_\allowbreak{}action} \\*
+Evidence & \texttt{experiments/\allowbreak{}pilot/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}corrections.py} \\*
+Reproduce & \texttt{pytest experiments/\allowbreak{}pilot/\allowbreak{}tests -k transition} \\*
+Level & source; tested in correction \\*
+Implication & Q-value of action 0 never trained \\*
+Correction & decision\_transitions \\*
+Status & Implemented, Regression-tested, Pending validation \\*
+Open question & None \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-06}\quad\textbf{Each chosen MTD registered twice}} \\* \addlinespace[2pt]
+Date & 2026-08 (ML); 2026-11 tested (SE) \\*
+Attribution & ML (MTDAI-08); SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtd\_\allowbreak{}ai\_\allowbreak{}operation.py: \_\allowbreak{}mtd\_\allowbreak{}trigger\_\allowbreak{}action (register\_\allowbreak{}mtd)} \\*
+Evidence & \texttt{reproduction/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}historical\_\allowbreak{}defects.py} \\*
+Reproduce & \texttt{pytest reproduction/\allowbreak{}tests -k registered\_\allowbreak{}twice} \\*
+Level & confirmed \\*
+Implication & Every second decision is ignored while the queue holds the duplicate \\*
+Correction & register\_once \\*
+Status & Verified, Implemented, Regression-tested \\*
+Open question & None \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-07}\quad\textbf{Override draws a strategy index one past the last}} \\* \addlinespace[2pt]
+Date & 2026-11 (SE) \\*
+Attribution & SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtd\_\allowbreak{}ai\_\allowbreak{}operation.py: \_\allowbreak{}mtd\_\allowbreak{}trigger\_\allowbreak{}action (random.randint(1, n + 1))} \\*
+Evidence & \texttt{experiments/\allowbreak{}pilot/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}corrections.py} \\*
+Reproduce & \texttt{pytest experiments/\allowbreak{}pilot/\allowbreak{}tests -k bounded\_\allowbreak{}override} \\*
+Level & source; tested in correction \\*
+Implication & Override can request a non-existent strategy \\*
+Correction & bounded\_override \\*
+Status & Implemented, Regression-tested \\*
+Open question & Effect of an out-of-range index on the historical scheme not traced \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-08}\quad\textbf{Training draws the policy twice per step}} \\* \addlinespace[2pt]
+Date & 2026-11 (SE) \\*
+Attribution & SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtd\_\allowbreak{}ai\_\allowbreak{}training.py: \_\allowbreak{}mtd\_\allowbreak{}trigger\_\allowbreak{}action (lines 84, 89)} \\*
+Evidence & \texttt{Source reading}; \texttt{evidence/\allowbreak{}equivalence\_\allowbreak{}check.json (off path)} \\*
+Reproduce & \texttt{Inspect mtd\_\allowbreak{}ai\_\allowbreak{}training.py lines 84 and 89 at 5c0d8e5} \\*
+Level & source \\*
+Implication & Exploration rate and random stream differ from the stated ones \\*
+Correction & single\_policy\_draw \\*
+Status & Implemented, Pending validation \\*
+Open question & No dedicated test of the corrected path \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-09}\quad\textbf{done is always False}} \\* \addlinespace[2pt]
+Date & 2026-08 (ML) \\*
+Attribution & ML (MTDAI-15); SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtd\_\allowbreak{}ai\_\allowbreak{}training.py: \_\allowbreak{}mtd\_\allowbreak{}execute\_\allowbreak{}action} \\*
+Evidence & \texttt{experiments/\allowbreak{}pilot/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}corrections.py} \\*
+Reproduce & \texttt{pytest experiments/\allowbreak{}pilot/\allowbreak{}tests -k every\_\allowbreak{}decision} \\*
+Level & source \\*
+Implication & Episode end is bootstrapped as if it continued \\*
+Correction & terminal\_transitions \\*
+Status & Implemented, Regression-tested, Pending validation \\*
+Open question & None \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-10}\quad\textbf{Replay fits one sample per call}} \\* \addlinespace[2pt]
+Date & 2026-08 (ML); 2026-11 (SE) \\*
+Attribution & ML (with MTDAI-07); SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtdnetwork/\allowbreak{}mtdai/\allowbreak{}mtd\_\allowbreak{}ai.py: replay} \\*
+Evidence & \texttt{experiments/\allowbreak{}pilot/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}corrections.py}; \texttt{evidence/\allowbreak{}batchnorm\_\allowbreak{}mechanism.json} \\*
+Reproduce & \texttt{pytest experiments/\allowbreak{}pilot/\allowbreak{}tests -k batched} \\*
+Level & confirmed \\*
+Implication & Causes F-02 \\*
+Correction & batched\_replay \\*
+Status & Implemented, Regression-tested, Pending validation \\*
+Open question & None \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-11}\quad\textbf{IP variability encodes the last MTD type, not address change}} \\* \addlinespace[2pt]
+Date & 2026-12-13 (S13) \\*
+Attribution & S13 (mechanism); an earlier imprecise description was corrected by erratum \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtdnetwork/\allowbreak{}mtdai/\allowbreak{}observation.py: measure\_\allowbreak{}features (originally both operations)} \\*
+Evidence & \texttt{evidence/\allowbreak{}ip\_\allowbreak{}variability\_\allowbreak{}diagnostic.csv} \\*
+Reproduce & \texttt{python scripts/\allowbreak{}diagnose\_\allowbreak{}ip\_\allowbreak{}variability.py} \\*
+Level & observed \\*
+Implication & Input measures something other than its name; reward weight +75 may bias towards IP shuffle \\*
+Correction & None: input under study, not modified \\*
+Status & Verified, Unresolved, Deferred to feature engineering \\*
+Open question & Redefine, keep or drop? \\*
+Decision & D-4 \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-12}\quad\textbf{Reward reads the wrong positions for any feature subset}} \\* \addlinespace[2pt]
+Date & 2026-12-13 (S13) \\*
+Attribution & S13; ML's reworked reward on main reads inputs by name, but the forensics record does not list this \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtdnetwork/\allowbreak{}mtdai/\allowbreak{}mtd\_\allowbreak{}ai.py: calculate\_\allowbreak{}reward} \\*
+Evidence & \texttt{reproduction/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}historical\_\allowbreak{}defects.py} \\*
+Reproduce & \texttt{pytest reproduction/\allowbreak{}tests -k wrong\_\allowbreak{}positions} \\*
+Level & confirmed \\*
+Implication & ROA-only, risk-only and ROA+risk models trained on zero reward; subset results invalid \\*
+Correction & fixed\_reward \\*
+Status & Verified, Implemented, Regression-tested, Pending validation \\*
+Open question & None \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-13}\quad\textbf{Reward computed from the observed subset only}} \\* \addlinespace[2pt]
+Date & 2026-12 (SE, S13) \\*
+Attribution & SE, S13; ML deliberately keeps this coupling on main \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtd\_\allowbreak{}ai.py: calculate\_\allowbreak{}reward} \\*
+Evidence & \texttt{Source reading} \\*
+Reproduce & \texttt{Inspect calculate\_\allowbreak{}reward arguments} \\*
+Level & source \\*
+Implication & Ablation would change the objective as well as the information \\*
+Correction & fixed\_reward \\*
+Status & Implemented, Regression-tested, Pending validation \\*
+Open question & None \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-14}\quad\textbf{No deployment cost in the reward}} \\* \addlinespace[2pt]
+Date & 2026-08 (ML) \\*
+Attribution & ML (MTDAI-05) \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtd\_\allowbreak{}ai.py: calculate\_\allowbreak{}reward} \\*
+Evidence & \texttt{Source reading} \\*
+Reproduce & \texttt{Inspect weights for mtd\_\allowbreak{}freq and time\_\allowbreak{}since\_\allowbreak{}last\_\allowbreak{}mtd (0)} \\*
+Level & source \\*
+Implication & No incentive to limit reconfiguration. ML states that always-deploy is then optimal; not established here \\*
+Correction & fixed\_reward with deploy\_cost c \\*
+Status & Implemented, Pending supervisor approval \\*
+Open question & Value and units of c \\*
+Decision & D-2 \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-15}\quad\textbf{Reward normalised against changing replay memory; next series used as bounds}} \\* \addlinespace[2pt]
+Date & 2026-08 (ML) \\*
+Attribution & ML (MTDAI-12) \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtd\_\allowbreak{}ai.py: calculate\_\allowbreak{}reward (item[5])} \\*
+Evidence & \texttt{Source reading} \\*
+Reproduce & \texttt{Inspect calculate\_\allowbreak{}reward lines 120-150} \\*
+Level & source \\*
+Implication & Same transition rewarded differently over time \\*
+Correction & fixed\_reward (fixed scales) \\*
+Status & Implemented, Pending validation \\*
+Open question & None \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-16}\quad\textbf{Training divides MTTC by 10, evaluation does not}} \\* \addlinespace[2pt]
+Date & 2026-08 (ML) \\*
+Attribution & ML (MTDAI-13); SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtd\_\allowbreak{}ai\_\allowbreak{}training.py (line 324) vs mtd\_\allowbreak{}ai\_\allowbreak{}operation.py} \\*
+Evidence & \texttt{experiments/\allowbreak{}pilot/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}corrections.py} \\*
+Reproduce & \texttt{pytest experiments/\allowbreak{}pilot/\allowbreak{}tests -k evaluation\_\allowbreak{}observation} \\*
+Level & source; tested in correction \\*
+Implication & Controller evaluated on an input ten times its training scale \\*
+Correction & consistent\_state; shared observation module \\*
+Status & Implemented, Regression-tested \\*
+Open question & None \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-17}\quad\textbf{Raw, unscaled inputs}} \\* \addlinespace[2pt]
+Date & 2026-11 (SE) \\*
+Attribution & SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtd\_\allowbreak{}ai\_\allowbreak{}operation.py, mtd\_\allowbreak{}ai\_\allowbreak{}training.py: get\_\allowbreak{}state\_\allowbreak{}and\_\allowbreak{}time\_\allowbreak{}series} \\*
+Evidence & \texttt{figures/\allowbreak{}data/\allowbreak{}state\_\allowbreak{}probe\_\allowbreak{}inputs.csv} \\*
+Reproduce & \texttt{python scripts/\allowbreak{}extract\_\allowbreak{}figure\_\allowbreak{}data.py} \\*
+Level & observed \\*
+Implication & Inputs differ by orders of magnitude; contributes to large Q-values \\*
+Correction & scale\_inputs \\*
+Status & Implemented, Regression-tested, Pending validation \\*
+Open question & Are the reference scales adequate? \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-18}\quad\textbf{Suspended or dropped deployments leave no transition}} \\* \addlinespace[2pt]
+Date & 2026-08 (ML) \\*
+Attribution & ML (MTDAI-14) \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtd\_\allowbreak{}ai\_\allowbreak{}training.py: \_\allowbreak{}mtd\_\allowbreak{}trigger\_\allowbreak{}action} \\*
+Evidence & \texttt{experiments/\allowbreak{}pilot/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}corrections.py} \\*
+Reproduce & \texttt{pytest experiments/\allowbreak{}pilot/\allowbreak{}tests -k suspended} \\*
+Level & source; tested in correction \\*
+Implication & Learning sees only deployments that ran \\*
+Correction & decision\_transitions \\*
+Status & Implemented, Regression-tested \\*
+Open question & None \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-19}\quad\textbf{Withheld attack type raises UnboundLocalError}} \\* \addlinespace[2pt]
+Date & 2026 (ML, IS-AI-06); executed 2026-12-13 (S13) \\*
+Attribution & ML (intent\_conformance\_audit.md IS-AI-06); S13 \\*
+Commit & 5c0d8e5, 36d2fb0 \\*
+Source & \texttt{observation.py: measure\_\allowbreak{}features (originally both operations)} \\*
+Evidence & \texttt{evidence/\allowbreak{}attack\_\allowbreak{}type\_\allowbreak{}diagnostic.json} \\*
+Reproduce & \texttt{python scripts/\allowbreak{}diagnose\_\allowbreak{}attack\_\allowbreak{}type.py} \\*
+Level & observed \\*
+Implication & Any attacker\_sensitivity below 1 crashes; historical runs used 1 \\*
+Correction & Returns code 7 (unknown) \\*
+Status & Verified, Implemented \\*
+Open question & Should attack type be observed at all? \\*
+Decision & Stage 4 \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-20}\quad\textbf{Two conflicting attack-code tables in evaluation}} \\* \addlinespace[2pt]
+Date & 2026-12-13 (S13) \\*
+Attribution & S13 \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtd\_\allowbreak{}ai\_\allowbreak{}operation.py: attack\_\allowbreak{}dict} \\*
+Evidence & \texttt{Source reading} \\*
+Reproduce & \texttt{Compare the two attack\_\allowbreak{}dict definitions} \\*
+Level & source \\*
+Implication & None in effect: the first table was overwritten (dead code) \\*
+Correction & Removed; shared ATTACK\_CODES \\*
+Status & Implemented, Regression-tested \\*
+Open question & None \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-21}\quad\textbf{target\_node is None, so attack-path exposure averages all reachable hosts}} \\* \addlinespace[2pt]
+Date & 2026-11 (SE) \\*
+Attribution & SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{TimeNetwork.attack\_\allowbreak{}path\_\allowbreak{}exposure} \\*
+Evidence & \texttt{reproduction/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}historical\_\allowbreak{}defects.py} \\*
+Reproduce & \texttt{pytest reproduction/\allowbreak{}tests -k target\_\allowbreak{}node} \\*
+Level & confirmed \\*
+Implication & Input and output metric measure general exposure, not exposure of a target \\*
+Correction & None \\*
+Status & Verified, Deferred to feature engineering \\*
+Open question & Keep? \\*
+Decision & D-6 \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-22}\quad\textbf{Termination hard-coded at more than 25\% compromised}} \\* \addlinespace[2pt]
+Date & 2026-11 (SE) \\*
+Attribution & SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{TimeNetwork.is\_\allowbreak{}compromised} \\*
+Evidence & \texttt{reproduction/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}historical\_\allowbreak{}defects.py} \\*
+Reproduce & \texttt{pytest reproduction/\allowbreak{}tests -k termination\_\allowbreak{}ratio} \\*
+Level & confirmed \\*
+Implication & Final compromised share censored near 0.25; terminate\_compromise\_ratio ignored \\*
+Correction & None \\*
+Status & Verified, Pending supervisor approval \\*
+Open question & Make configurable? \\*
+Decision & D-9 \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-23}\quad\textbf{Several output metrics do not match their names}} \\* \addlinespace[2pt]
+Date & 2026-11 (SE) \\*
+Attribution & SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{evaluation metric code} \\*
+Evidence & \texttt{reproduction/\allowbreak{}reports/\allowbreak{}baseline\_\allowbreak{}reproduction.md}; \texttt{reproduction/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}historical\_\allowbreak{}defects.py} \\*
+Reproduce & \texttt{pytest reproduction/\allowbreak{}tests -k 'hcr or time\_\allowbreak{}to\_\allowbreak{}compromise'} \\*
+Level & confirmed \\*
+Implication & Historical metric tables need reinterpretation \\*
+Correction & Corrected measures recorded alongside \\*
+Status & Verified, Implemented \\*
+Open question & None \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-24}\quad\textbf{HCR, ASR and MTTC count only the last 60 time units}} \\* \addlinespace[2pt]
+Date & 2026-08 (ML, MTDAI-11); 2026-11 (SE) \\*
+Attribution & ML; SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{observation.py: COMPROMISE\_\allowbreak{}WINDOW} \\*
+Evidence & \texttt{figures/\allowbreak{}data/\allowbreak{}probe\_\allowbreak{}zero.dat} \\*
+Reproduce & \texttt{pytest reproduction/\allowbreak{}tests -k sixty} \\*
+Level & observed \\*
+Implication & These inputs are zero in 76\% of probe states \\*
+Correction & None: input under study \\*
+Status & Verified, Deferred to feature engineering \\*
+Open question & Window length \\*
+Decision & D-5 \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-25}\quad\textbf{Six unrelated time inputs fed to the LSTM as one sequence}} \\* \addlinespace[2pt]
+Date & 2026-12 (SE) \\*
+Attribution & SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtd\_\allowbreak{}ai.py: create\_\allowbreak{}network} \\*
+Evidence & \texttt{Source reading} \\*
+Reproduce & \texttt{Inspect create\_\allowbreak{}network} \\*
+Level & source \\*
+Implication & The time branch receives no history; ablation changes positions in a pseudo-sequence \\*
+Correction & None \\*
+Status & Pending supervisor approval \\*
+Open question & Dense branch or true history? \\*
+Decision & D-7 \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-26}\quad\textbf{Reproduction report disagrees with its committed artefacts}} \\* \addlinespace[2pt]
+Date & 2026-12-13 (S13) \\*
+Attribution & S13 \\*
+Commit & 36d2fb0 \\*
+Source & \texttt{reproduction/\allowbreak{}reports/\allowbreak{}baseline\_\allowbreak{}reproduction.md} \\*
+Evidence & \texttt{reproduction/\allowbreak{}reports/\allowbreak{}comparison/\allowbreak{}i200n150\_\allowbreak{}\_\allowbreak{}compat\_\allowbreak{}adapted\_\allowbreak{}reproduction\_\allowbreak{}\_\allowbreak{}summary.json} \\*
+Reproduce & \texttt{Compare trial counts in the summary JSON and the report} \\*
+Level & observed \\*
+Implication & Interval 200: 201 vs 284 trials, 45 vs 44 consistent; artefacts treated as the record \\*
+Correction & None yet \\*
+Status & Verified, Unresolved \\*
+Open question & Which run produced the narrative figures? \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-27}\quad\textbf{Committed evaluation entry point raises TypeError}} \\* \addlinespace[2pt]
+Date & 2026-08 (ML); 2026-11 (SE) \\*
+Attribution & ML; SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{experiments/\allowbreak{}run.py: mtd\_\allowbreak{}ai\_\allowbreak{}simulation} \\*
+Evidence & \texttt{reproduction/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}historical\_\allowbreak{}defects.py} \\*
+Reproduce & \texttt{pytest reproduction/\allowbreak{}tests -k strategy\_\allowbreak{}forwarding} \\*
+Level & confirmed \\*
+Implication & Reproduction needs an adapter \\*
+Correction & Adapter in reproduction scripts \\*
+Status & Verified, Implemented \\*
+Open question & None \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-28}\quad\textbf{Historical runs unseeded}} \\* \addlinespace[2pt]
+Date & 2026-11 (SE) \\*
+Attribution & SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{experiments/\allowbreak{}run\_\allowbreak{}trials.py} \\*
+Evidence & \texttt{reproduction/\allowbreak{}reports/\allowbreak{}baseline\_\allowbreak{}reproduction.md} \\*
+Reproduce & \texttt{Source reading} \\*
+Level & source \\*
+Implication & Only distributional reproduction possible \\*
+Correction & Pilot seeds every run \\*
+Status & Verified \\*
+Open question & None \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-29}\quad\textbf{Shortest-path variability compares the two smallest lengths}} \\* \addlinespace[2pt]
+Date & 2026-11 (SE) \\*
+Attribution & SE \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{observation.py: measure\_\allowbreak{}features} \\*
+Evidence & \texttt{reproduction/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}historical\_\allowbreak{}defects.py} \\*
+Reproduce & \texttt{pytest reproduction/\allowbreak{}tests -k two\_\allowbreak{}smallest} \\*
+Level & confirmed \\*
+Implication & Input does not track change over time as its name suggests \\*
+Correction & None: input under study \\*
+Status & Verified, Deferred to feature engineering \\*
+Open question & Redefine? \\*
+Decision & Stage 4 \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-30}\quad\textbf{Tay's released checkpoints use an 8/3 input layout; this code uses 5/6}} \\* \addlinespace[2pt]
+Date & 2026-08 (ML) \\*
+Attribution & ML (MTDAI-02); not re-verified here \\*
+Commit & 5c0d8e5 \\*
+Source & \texttt{mtd\_\allowbreak{}ai\_\allowbreak{}operation.py (8/\allowbreak{}3 head commented out)} \\*
+Evidence & \texttt{ML forensics record, section 1} \\*
+Reproduce & \texttt{See ML record} \\*
+Level & reported \\*
+Implication & Tay's checkpoints cannot be evaluated by this code without the old layout \\*
+Correction & None here (ML restored the 8/3 layout on main) \\*
+Status & Unresolved \\*
+Open question & Which checkpoints are in scope? \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{V-EQ}\quad\textbf{Historical equivalence with corrections off}} \\* \addlinespace[2pt]
+Date & 2026-12-13 (S13) \\*
+Attribution & S13 \\*
+Commit & 5c0d8e5, 36d2fb0, 816db80 \\*
+Source & \texttt{scripts/\allowbreak{}check\_\allowbreak{}equivalence.py} \\*
+Evidence & \texttt{evidence/\allowbreak{}equivalence\_\allowbreak{}check.json} \\*
+Reproduce & \texttt{python scripts/\allowbreak{}check\_\allowbreak{}equivalence.py} \\*
+Level & observed \\*
+Implication & Corrections do not alter the historical path in the conditions tested \\*
+Correction & Not applicable \\*
+Status & Verified \\*
+Open question & Larger networks and other platforms \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{V-TEST}\quad\textbf{Automated test suites}} \\* \addlinespace[2pt]
+Date & 2026-12-13 (S13) \\*
+Attribution & SE, S13 \\*
+Commit & 816db80 \\*
+Source & \texttt{experiments/\allowbreak{}pilot/\allowbreak{}tests}; \texttt{reproduction/\allowbreak{}tests} \\*
+Evidence & \texttt{evidence/\allowbreak{}test\_\allowbreak{}log\_\allowbreak{}pilot.txt}; \texttt{evidence/\allowbreak{}test\_\allowbreak{}log\_\allowbreak{}reproduction.txt} \\*
+Reproduce & \texttt{pytest experiments/\allowbreak{}pilot/\allowbreak{}tests reproduction/\allowbreak{}tests} \\*
+Level & observed \\*
+Implication & 19 and 35 tests pass \\*
+Correction & Not applicable \\*
+Status & Verified \\*
+Open question & None \\*
+Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{V-SMOKE}\quad\textbf{Pilot pipeline smoke run}} \\* \addlinespace[2pt]
+Date & 2026-12-13 (S13) \\*
+Attribution & S13 \\*
+Commit & 816db80 (working tree) \\*
+Source & \texttt{experiments/\allowbreak{}pilot/\allowbreak{}run\_\allowbreak{}pilot.py smoke} \\*
+Evidence & \texttt{Not retained (execution check only)} \\*
+Reproduce & \texttt{Requires an approved configuration}; \texttt{see the governance section} \\*
+Level & observed \\*
+Implication & Pipeline runs end to end; no result \\*
+Correction & Not applicable \\*
+Status & Verified \\*
+Open question & Should smoke mode be exempt from the approval gate? \\*
+Decision & D-1 \\
+\end{longtable}

@@ -1,0 +1,110 @@
+\section{Baseline Reproduction}
+\label{sec:baseline}
+
+\subsection{What was reproduced}
+
+The historical \code{final_trials} results for the all-features model were reproduced
+\emph{statistically} by rerunning the saved checkpoint
+\file{new_models/all_features/main_network_all_features.h5} (SHA-256 prefix \code{9c4361fbb4db})
+at the historical $\epsilon = 1$, with 150 nodes and a horizon of \num{15000} time units, at MTD
+intervals of 200, 100 and 50. No model was retrained. An adapter forwarded two arguments that the
+committed \code{mtd_ai_simulation} function no longer passes (\finding{F-27}). Nine metrics were
+compared at five compromise checkpoints (0.05 to 0.25); a comparison is \emph{consistent} when the
+95\% interval for the difference in means includes zero.
+
+Because $\epsilon = 1$ (\finding{F-01}), this reproduces the behaviour of a \emph{uniformly random
+action schedule inside MTDSimTime}, not of a trained controller. It confirms that the environment,
+attacker and metric pipeline behave as they did historically; it says nothing about the learned
+policy.
+
+\subsection{Trial counts and a documentation discrepancy}
+
+\Cref{tab:reproduction} compares the narrative report \file{reproduction/reports/baseline_reproduction.md}
+with the committed machine-readable artefacts in \file{reproduction/reports/comparison/}. The two
+disagree for interval 200 (\finding{F-26}, \lvl{observed}).
+
+\begin{table}[ht]
+\centering\small
+\caption{Reproduction trial counts and consistent comparisons (of 45) by source. Historical trial
+counts: \num{1623} (interval 200), \num{1923} (100), \num{1500} (50).}
+\label{tab:reproduction}
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+& \multicolumn{2}{c}{\file{baseline_reproduction.md}} & \multicolumn{2}{c}{\file{*__summary.json} and CSV} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Interval & Trials & Consistent & Trials & Consistent \\
+\midrule
+200 & 201 & 45 & 284 & 44 \\
+100 & 60 & 44 & 60 & 44 \\
+50 & 60 & 40 & 60 & 40 \\
+\midrule
+Total & 321 & --- & 404 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The committed interval-200 CSV also gives, at the 0.25 checkpoint, relative differences of
+$+10.9\%$ for ROA and $-0.29\%$ for ASR, where the narrative report quotes $+6.7\%$ and $+0.3\%$; the
+one inconsistent comparison in the CSV is \code{time_to_compromise} at the 0.05 checkpoint. The most
+likely explanation (\lvl{plausible}) is that the comparison was rerun after further trials were added
+and the narrative report was not regenerated. The raw run outputs are not in the repository, so this
+cannot be settled from the committed files. \textbf{Until it is, the figures in the committed CSV
+files should be treated as the record}, and the claim ``45 of 45'' should not be repeated. The
+qualitative conclusion (no material difference from the historical distributions at interval 200) is
+unchanged under either version.
+
+\subsection{Relative differences}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\textwidth, height=6.4cm,
+  ymin=-25, ymax=25, clip=true,
+  xmin=-0.6, xmax=8.6,
+  xtick={0,...,8},
+  xticklabels={ASR, TTC\textsuperscript{a}, HCR\textsuperscript{b}, MEF, APE, ROA, Risk, SPV, Ports},
+  ylabel={Reproduced vs historical (\%)},
+  ymajorgrids, grid style={linegrey!25},
+  legend style={font=\footnotesize, at={(0.02,0.97)}, anchor=north west, draw=none, fill=white},
+  tick label style={font=\footnotesize}, label style={font=\small},
+  extra y ticks={0}, extra y tick style={grid style={linegrey,thin}},
+]
+\addplot+[only marks, mark=o, color=linegrey, error bars/.cd, y dir=both, y explicit]
+  table[x expr=\thisrow{position}-0.22, y=rel_diff_pct, y error plus expr={min(\thisrow{rel_ci_plus},60)}, y error minus expr={min(\thisrow{rel_ci_minus},60)}]
+  {figures/data/reproduction_rel_i50.dat};
+\addplot+[only marks, mark=square, color=accentold, error bars/.cd, y dir=both, y explicit]
+  table[x=position, y=rel_diff_pct, y error plus expr={min(\thisrow{rel_ci_plus},60)}, y error minus expr={min(\thisrow{rel_ci_minus},60)}]
+  {figures/data/reproduction_rel_i100.dat};
+\addplot+[only marks, mark=triangle, color=accentnew, error bars/.cd, y dir=both, y explicit]
+  table[x expr=\thisrow{position}+0.22, y=rel_diff_pct, y error plus expr={min(\thisrow{rel_ci_plus},60)}, y error minus expr={min(\thisrow{rel_ci_minus},60)}]
+  {figures/data/reproduction_rel_i200.dat};
+\legend{Interval 50 ($n=60$), Interval 100 ($n=60$), Interval 200 ($n=284$)}
+\end{axis}
+\end{tikzpicture}
+\caption{Relative difference between reproduced and historical means at the 0.25 compromise
+checkpoint, with the 95\% interval for the difference, both as a percentage of the historical mean.
+Data: committed comparison CSV files, extracted by \file{scripts/extract_figure_data.py}. The axis
+is clipped at $\pm25\%$: the SPV intervals (about $\pm1000\%$, because the historical SPV mean is near
+zero) and the ROA intervals extend beyond it. \textsuperscript{a}\,The historical
+\code{time_to_compromise} is the mean attack-action duration. \textsuperscript{b}\,HCR divides by
+the checkpoint host count, so it is close to 1 by construction (\finding{F-23}).}
+\label{fig:reproduction}
+\end{figure}
+
+\subsection{Metric definitions}
+
+The evaluation outputs contain several metrics whose names do not match their definitions
+(\finding{F-23}, \lvl{source}, checked against stored values): \code{time_to_compromise} is the mean
+attack-action duration; \code{host_compromise_ratio} divides by the checkpoint count; ASR counts
+\code{SCAN_PORT} events as attempts; attack-path exposure averages over all reachable hosts because
+\code{target_node} is \code{None} (\finding{F-21}); ROA and risk come from the final network state,
+not the checkpoint. These are retained for historical comparison. Any future result in this project
+reports the corrected measures stored alongside them (\file{result.json}, \code{trial_metrics}).
+
+\subsection{Limits}
+
+The historical seeds were not recorded (\finding{F-28}), so reproduction is distributional only. Only
+the all-features checkpoint was rerun. With 135 correlated comparisons per interval, isolated
+inconsistencies are expected by chance. The software environment is compatible with, but not known to
+be identical to, the original.

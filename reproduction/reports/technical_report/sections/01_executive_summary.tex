@@ -1,0 +1,86 @@
+\section{Executive Summary}
+\label{sec:summary}
+
+\paragraph{Purpose.} This project asks how the choice of state representation affects the security
+effectiveness and reconfiguration behaviour of a DDQN-based adaptive MTD controller. MTDShield
+\cite{tay2024using}, running in MTDSimTime \cite{zhang2023evaluating}, is the experimental platform.
+Before any feature can be removed and its effect measured, the controller must be shown to learn a
+policy that uses its inputs. This report records how far that precondition has been met.
+
+\paragraph{What was found.} The historical evaluation path selects every action uniformly at random
+($\epsilon = 1$), so the trained network was never consulted in the evaluations the code produces
+(\finding{F-01}). The saved any-MTD checkpoint and its four single-technique variants store
+BatchNormalization moving variances of exactly zero in four of five layers (\finding{F-02}), and the
+tested checkpoint chooses ``no action'' greedily in all \num{7886} recorded states (\finding{F-03}).
+A ``no action'' decision consumes no simulated time, so a greedy controller that prefers it stops the
+simulation clock (\finding{F-04}). The reward function reads the wrong positions whenever a feature
+subset is selected, so an ROA-only or risk-only reward is identically zero (\finding{F-12}), and the
+reward changes whenever the observation changes (\finding{F-13}). Further defects affect transitions,
+terminal states, input scaling and the consistency of training and evaluation inputs
+(\cref{sec:defects}). Many of these were first recorded by Labouchardiere
+\cite{labouchardiere2026evaluating}; attribution is given per finding in \cref{app:register}.
+
+\paragraph{What was done.} Eleven switchable corrections are implemented, all off by default
+(\cref{sec:corrections}). The input measurement used by training and evaluation now lives in one
+shared module. Evaluation gains always-deploy and never-deploy baselines, and the pilot runner
+reports three acceptance checks.
+
+\paragraph{What is established, and what is not.} \Cref{tab:validation-status} separates the
+validation objectives. The central caveat is the last two rows: no corrected controller has been
+trained under the proposed settings, so nothing is yet known about whether it learns or defends.
+
+\begin{table}[ht]
+\centering\small
+\caption{Validation status by objective at commit \commit{\headcommit}. ``Tested'' means for the
+conditions listed in the evidence column only.}
+\label{tab:validation-status}
+\begin{tabularx}{\textwidth}{@{}L{3.6cm}L{2.6cm}X@{}}
+\toprule
+Objective & Status & Evidence \\
+\midrule
+Software correctness of the corrections & Tested & 19 pilot tests and 35 reproduction tests pass (\cref{sec:verification}) \\
+Historical behaviour preserved with corrections off & Tested (5 conditions) & Identical records and trained weights at \commit{5c0d8e5}, \commit{36d2fb0}, \commit{816db80} (\cref{sec:equivalence}) \\
+Historical results reproduced & Statistically, for one checkpoint & $\epsilon = 1$ runs match stored distributions (\cref{sec:baseline}); seeds unknown, so not number for number \\
+Numerical stability of retraining & Not established & Batched replay implemented; no retrained model inspected \\
+Learning effectiveness & Not tested & Pilot pending supervisor approval (\cref{sec:pilot}) \\
+Defensive performance & Not tested & Pilot pending supervisor approval \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Decisions pending.} The pilot settings, the deployment-cost value, attack-triggered
+decisions, the input definitions in \cref{sec:feature-definitions} and the treatment of the LSTM
+branch all require a decision before the corrected controller is trained
+(\cref{sec:pending-decisions}).
+
+\subsection{Evidence levels and attribution}
+\label{sec:evidence-levels}
+
+Every finding carries an evidence level:
+\lvl{observed} (seen directly in an executed run, test or stored artefact);
+\lvl{source} (an interpretation of the source code that was not executed);
+\lvl{confirmed} (a prediction from the source checked by execution);
+\lvl{plausible} (an explanation consistent with the evidence but not separately tested); and
+\lvl{hypothesis} (a proposition to be tested). Status labels (\emph{verified}, \emph{implemented},
+\emph{regression-tested}, \emph{historically reproduced}, \emph{experimentally validated},
+\emph{pending validation}, \emph{pending supervisor approval}, \emph{unresolved}, \emph{deferred to
+feature engineering}) may combine; a finding is never marked resolved when only part of it has been
+addressed.
+
+The work recorded here has five sources, kept distinct throughout:
+\begin{enumerate}
+\item \textbf{Original implementation} --- MTDSimTime \cite{zhang2023evaluating} and MTDShield
+  \cite{tay2024using}, with Ho's feature-subset models \cite{ho2024using}; historical reference commit
+  \commit{5c0d8e5} (3 December 2024).
+\item \textbf{Labouchardiere's investigation} (August--October 2026) on \texttt{main} of this fork,
+  chiefly \file{docs/implementation/pipeline/ogasp/mtd_ai_forensics.md} and
+  \file{docs/implementation/intent_conformance_audit.md} \cite{labouchardiere2026evaluating}.
+\item \textbf{The author's reproduction and first corrections} (November--December 2026), commits
+  \commit{e897d6d} and \commit{36d2fb0} on \texttt{pilot/no-action-fix}.
+\item \textbf{The development session of 13 December 2026}, commit \commit{816db80} (first recorded
+  as \commit{86d7514}, re-recorded with a repository-required committer identity; same content) and this report.
+\item \textbf{Proposed work}, which is pending supervisor approval and marked as such.
+\end{enumerate}
+The author's earlier work and the 13 December session were carried out with assistance from an AI
+coding assistant (Claude) under the author's direction; this report is a technical record and is
+kept separate from the dissertation.

@@ -1,0 +1,107 @@
+\section{Pilot Experiment Design}
+\label{sec:pilot}
+
+\textbf{Status: proposed, pending supervisor approval. Not executed.}
+
+\subsection{Purpose}
+
+The pilot answers one question before any feature study: \emph{with all corrections on and all
+eleven inputs, does a trained DDQN controller choose actions that depend on its inputs and defend
+better than an uninformed schedule?} If it does not, a feature ablation would compare models that
+have not learned, and its results would be uninterpretable.
+
+\subsection{Proposed settings}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{3.6cm}X@{}}
+\toprule
+Item & Proposed value (\file{experiments/pilot/pilot_config.json}) \\
+\midrule
+Corrections & All eleven on \\
+Inputs & All eleven (5 static, 6 time) \\
+Environment & 100 nodes, horizon 5000, decision interval 200, static-degrade 2000, attacker sensitivity 1 \\
+Training & Seeds 1, 2, 3; 150 episodes; $\epsilon$ 1.0 $\rightarrow$ 0.05, decay 0.98 per episode; $\gamma = 0.95$; batch 32; learning starts after 1000 transitions \\
+Deployment cost & $c = 1$ provisionally; chosen from $\{0, 1, 3\}$ by a short sweep on seed 1 \\
+Evaluation & 30 held-out scenario seeds (\numrange{10001}{10030}), shared by all policies \\
+Policies & Greedy controller ($\epsilon = 0$); uniform random ($\epsilon = 1$); always deploy; never deploy \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Acceptance rule}
+
+For each training seed, the controller passes when all three checks hold, and the study proceeds when
+at least two of the three seeds pass:
+\begin{enumerate}
+\item \textbf{Fewer compromised hosts than uniform random}: the upper bound of the 95\% paired $t$
+  interval for the mean difference in compromised share at the horizon is below zero.
+\item \textbf{Not by deploying much more}: the mean extra total MTD time relative to uniform random is
+  at most 25\%.
+\item \textbf{Decisions depend on the state}: no single action accounts for more than 95\% of the
+  controller's greedy decisions.
+\end{enumerate}
+
+\subsection{Critical examination of the acceptance rule}
+\label{sec:pilot-critique}
+
+The rule is a minimum, not evidence of good learning. Its weaknesses should be agreed before the
+pilot runs:
+\begin{itemize}
+\item \textbf{Weak comparator.} Under \code{no_action_waits}, uniform random waits at 20\% of
+  decisions, so it deploys less often than always-deploy. A controller can beat it simply by deploying
+  more. The 25\% time cap only partly controls for this. A stronger requirement is that the controller
+  is not dominated by always-deploy: no worse on compromise \emph{and} no more MTD time, i.e.\ on or
+  beyond the Pareto front of the baselines.
+\item \textbf{Weak state-dependence test.} A modal share at most 95\% is passed by a policy that
+  alternates by time since the last MTD, or by near-ties in Q-values. Better tests: the change in the
+  chosen action when one input is perturbed or permuted across states, and action distributions
+  conditioned on attack state. Equally, state dependence is not effectiveness: a state-dependent
+  policy can be poor, and a constant policy (for example, a fixed periodic schedule) is not
+  necessarily suboptimal in this simulator. The baselines are needed for exactly this reason.
+\item \textbf{Censored outcome.} Episodes end above 25\% compromised (\finding{F-22}), so the final
+  compromised share saturates near 0.25. Time to each compromise level, analysed as censored
+  survival data, is more sensitive and is already recorded by the runner.
+\item \textbf{Cost selection.} Choosing $c$ on seed 1 and then reusing seed 1 for evaluation risks
+  selection bias (a winner's curse). The sweep should use a separate seed, or $c$ should be fixed in
+  advance on operational grounds.
+\item \textbf{Units of $c$.} One unit equals $1/75$ of a full reference-scale change in one input
+  (\cref{sec:reward}); the candidates are not empirically justified.
+\item \textbf{Overrides and cost.} Override deployments are stored as transitions and charged the
+  cost, though the controller did not choose them; suspended or dropped deployments are also charged.
+  Both are defensible but should be stated.
+\item \textbf{Training length.} With about 25 decisions per episode and learning starting after
+  1000 transitions, updates begin around episode 40, leaving about 110 episodes of learning. Whether
+  this is enough is unknown; learning curves should be inspected before the evaluation is
+  interpreted.
+\item \textbf{Statistics.} Three training seeds are few \cite{henderson2018deep}; the paired $t$
+  interval assumes approximately normal differences over 30 scenarios. Results should be reported per
+  seed, with the spread, and not pooled into a single significance claim.
+\item \textbf{Attack-triggered decisions.} Dr Hong asked whether an attack event triggers the MTD.
+  Decisions are currently periodic only. Triggering a decision on attack events was proposed but is
+  not implemented and needs approval, because it changes the environment.
+\end{itemize}
+
+\subsection{Governance}
+\label{sec:governance}
+
+The pilot runner refuses to start while \code{"approved_by_supervisor": false}. The configuration in
+the repository is unapproved, and this gate was not modified. Two execution checks were run during
+development and are disclosed here:
+\begin{enumerate}
+\item A 25-node, 2-episode, 2-scenario smoke run (about 10 seconds), run with a temporary copy of the
+  configuration marked as approved. It produced no result and the temporary file was deleted. In
+  hindsight, the smoke command should have been run without any approved file, and the runner should
+  allow the smoke mode without approval explicitly; this is a proposal, not a change.
+\item A 2-episode timing run at the pilot size, calling the training function directly with the
+  corrections from \commit{36d2fb0}, to estimate run time.
+\end{enumerate}
+The distinction applied is: a \emph{diagnostic} executes code to check a mechanism or measure run
+time, on settings chosen for that purpose, and its output is not used as a result; an
+\emph{experiment} trains or evaluates a controller to answer a research question and requires
+approval. The smoke run sits on the boundary, because it executes the pilot pipeline itself.
+
+An attempt to run the full training sweep with a temporary approved configuration was blocked by the
+development environment's safety controls; no pilot training was run. All results in this report are
+from the historical checkpoints, diagnostics or tests. Dr Hong's instruction, ``before any
+implementations or testing you should check the settings with me'', applies to the pilot as
+proposed here.

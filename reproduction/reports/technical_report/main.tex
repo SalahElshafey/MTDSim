@@ -1,0 +1,57 @@
+\documentclass[11pt,a4paper]{article}
+\input{preamble}
+
+\title{\textbf{MTDShield: Baseline Reproduction,\\Controller Validation and State Representation Analysis}\\[4pt]
+\large Technical Research Report --- Adaptive Moving Target Defence}
+\author{Salaheldin Elshafey (25227529)\\
+Master of Information Technology (Artificial Intelligence)\\ The University of Western Australia\\
+Supervisor: Dr Jin B.\ Hong}
+\date{Version \reportversion{} --- \reportdate{} --- repository commit \commit{\headcommit}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent This living technical report records the evidence behind a study of state representation in
+MTDShield, a Double Deep Q-Network (DDQN) controller for adaptive moving target defence (MTD) in the
+MTDSimTime simulator. It documents the reproduction of the historical baseline, the defects found in
+the original controller, their root causes, the switchable corrections now implemented, the
+regression evidence that the historical behaviour is preserved when the corrections are off, and the
+pilot experiment proposed to establish whether the corrected controller learns. As of this version,
+software correctness and historical equivalence have been verified for the conditions tested;
+\emph{learning effectiveness and defensive performance of the corrected controller have not been
+tested}, and the pilot awaits supervisor approval. No feature-ablation result exists yet.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\input{sections/01_executive_summary}
+\input{sections/02_research_background}
+\input{sections/03_experimental_environment}
+\input{sections/04_baseline_reproduction}
+\input{sections/05_controller_architecture}
+\input{sections/06_defect_analysis}
+\input{sections/07_corrective_changes}
+\input{sections/08_verification}
+\input{sections/09_experimental_validity}
+\input{sections/10_pilot_design}
+\input{sections/11_current_findings}
+\input{sections/12_state_representation}
+\input{sections/13_ablation_methodology}
+\input{sections/14_future_work}
+\input{sections/15_conclusion}
+
+\clearpage
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{appendices/A_evidence_register}
+\input{appendices/B_reproduction_commands}
+\input{appendices/C_planned_figures}
+\input{appendices/D_file_inventory}
+\input{appendices/E_report_changelog}
+
+\end{document}

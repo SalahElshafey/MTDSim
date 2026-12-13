@@ -1,0 +1,30 @@
+\section{File Inventory}
+\label{app:files}
+
+\paragraph{This report} (\file{reproduction/reports/technical_report/}).
+\begin{itemize}
+\item \file{main.tex}, \file{preamble.tex}, \file{references.bib}, \file{latexmkrc},
+  \file{README.md}, \file{CHANGELOG.md}.
+\item \file{sections/01_executive_summary.tex} to \file{sections/15_conclusion.tex};
+  \file{appendices/A_evidence_register.tex} to \file{appendices/E_report_changelog.tex}.
+\item \file{figures/fig_architecture.tex}; \file{figures/data/}: extracted data for every empirical
+  figure.
+\item \file{tables/}: generated register tables.
+\item \file{scripts/}: \file{extract_figure_data.py}, \file{build_register.py},
+  \file{check_equivalence.py}, \file{diagnose_ip_variability.py}, \file{diagnose_attack_type.py},
+  \file{demonstrate_batchnorm_mechanism.py}.
+\item \file{evidence/}: \file{register.json}, \file{equivalence_check.json},
+  \file{attack_type_diagnostic.json}, \file{ip_variability_diagnostic.csv},
+  \file{batchnorm_mechanism.json}, test logs, \file{environment.txt}.
+\end{itemize}
+
+\paragraph{Repository evidence cited.}
+\begin{itemize}
+\item \file{reproduction/reports/}: \file{baseline_reproduction.md}, \file{comparison/},
+  \file{epsilon_diagnostics.md}, \file{no_op_investigation.md}, \file{controller_fixes_december.md}
+  and earlier audits (unchanged except the erratum in \file{controller_fixes_december.md}).
+\item \file{reproduction/manifests/observed_state_probe.json}: the \num{7886} probe states.
+\item \file{experiments/AI_model/models_will/new_models/all_features/}: the five checkpoints inspected.
+\item On \texttt{main}: \file{docs/implementation/pipeline/ogasp/mtd_ai_forensics.md},
+  \file{docs/implementation/intent_conformance_audit.md}.
+\end{itemize}

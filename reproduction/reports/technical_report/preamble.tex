@@ -1,0 +1,62 @@
+% Preamble for the MTDShield technical research report.
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[british]{babel}
+\usepackage{microtype}
+\frenchspacing
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,longtable,array,makecell,threeparttable}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+\usepackage{pgfplots,pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usepackage{siunitx}
+\sisetup{group-separator={,},group-minimum-digits=4}
+\usepackage{listings}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[font=small,labelfont=bf]{caption}
+\PassOptionsToPackage{obeyspaces,spaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% Restrained palette: greys plus one accent for "historical / defect" and one for "corrected".
+\definecolor{accentold}{RGB}{150,60,45}
+\definecolor{accentnew}{RGB}{35,85,135}
+\definecolor{boxgrey}{RGB}{242,242,242}
+\definecolor{linegrey}{RGB}{110,110,110}
+
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,breaklines=true,frame=lines,
+        framesep=3pt,xleftmargin=6pt,showstringspaces=false,keepspaces=true}
+
+% Repository references
+\newcommand{\commit}[1]{\texttt{#1}}
+\DeclareRobustCommand{\file}[1]{\path{#1}}% breakable at any character (xurl)
+\DeclareUrlCommand\codeurl{\urlstyle{tt}\def\UrlBreaks{\do\_\do\.\do\,}\def\UrlBigBreaks{}}
+\DeclareRobustCommand{\code}[1]{\codeurl{#1}}% identifiers; breakable
+% Table cells: ragged right avoids large gaps in narrow columns
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\finding}[1]{\textsf{\textbf{#1}}}
+% Evidence levels used throughout (see Section~\ref{sec:evidence-levels})
+\newcommand{\lvl}[1]{\textnormal{\scshape #1}}
+
+% TikZ styles shared by the conceptual figures
+\tikzset{
+  box/.style={draw=linegrey,fill=boxgrey,rounded corners=2pt,align=center,inner sep=4pt,font=\small},
+  oldbox/.style={box,draw=accentold,fill=accentold!8},
+  newbox/.style={box,draw=accentnew,fill=accentnew!8},
+  decision/.style={draw=linegrey,fill=white,diamond,aspect=2.2,align=center,inner sep=1pt,font=\small},
+  arr/.style={-{Stealth[length=2mm]},draw=linegrey,thick},
+  oldarr/.style={arr,draw=accentold},
+  newarr/.style={arr,draw=accentnew},
+  note/.style={font=\footnotesize\itshape,align=left,text=linegrey},
+}
+
+\newcommand{\reportversion}{0.1.0}
+\newcommand{\reportdate}{13 December 2026}
+\newcommand{\headcommit}{816db80}

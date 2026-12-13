@@ -12,7 +12,11 @@ which are documented in reproduction/reports/repository_audit.md:
   - overall_mttc_avg is the mean duration of attack actions, not a time to compromise;
   - shortest_path_variability compares the two smallest recorded path lengths;
   - attack_path_exposure averages over every reachable host because the network has no target node;
-  - ip_variability is 0 whenever the number of hosts is unchanged (see measure_features).
+  - ip_variability does not measure address change: IPShuffle records only the non-exposed hosts'
+    addresses, so the lists differ in length and compare position by position (value 1 after an IP
+    shuffle, and still 1 when nothing has changed since); CompleteTopologyShuffle records every host,
+    the lengths match, and the previous list is compared with itself (value 0). See
+    reproduction/reports/technical_report/scripts/diagnose_ip_variability.py.
 These are inputs under study, so they are kept as they are; changing them is feature engineering.
 """
 import random
@@ -58,8 +62,8 @@ def measure_features(network, adversary, now, attacker_sensitivity, mttc_divisor
     `mttc_divisor` is 10 for the original training code and 1 for the original evaluation code.
     """
     # IP variability: share of host positions whose address differs from the scorer's last record.
-    # Kept exactly as the original: when both lists have the same length, `longer` and `shorter`
-    # are both the previous list, so the value is 0 whatever changed.
+    # Kept exactly as the original (an input definition, so a feature-study decision): when both lists
+    # have the same length, `longer` and `shorter` are both the previous list and the value is 0.
     previous_ips = network.scorer.current_hosts_ip
     current_ips = [network.graph.nodes[host_id]["host"].ip for host_id in network.nodes]
     if previous_ips:

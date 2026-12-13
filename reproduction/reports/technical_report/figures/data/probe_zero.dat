@@ -1,0 +1,12 @@
+position label fraction_zero
+0 attack-path-exposure 0.0003
+1 host-compromise-ratio 0.7608
+2 overall-asr-avg 0.7608
+3 risk 0.0757
+4 roa 0.0757
+5 attack-type 0.0
+6 ip-variability 0.5252
+7 mtd-freq 0.0255
+8 overall-mttc-avg 0.7608
+9 shortest-path-variability 0.7572
+10 time-since-last-mtd 0.0255

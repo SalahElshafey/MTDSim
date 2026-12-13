@@ -1,0 +1,67 @@
+\section{Experimental Validity}
+\label{sec:validity}
+
+This section assesses what the historical results and the planned experiments can and cannot
+support, following the usual distinction between internal, construct and external validity, with
+reproducibility treated separately because of its weight in deep reinforcement learning
+\cite{henderson2018deep}.
+
+\subsection{Internal validity}
+
+\begin{itemize}
+\item \textbf{Historical evaluations.} With $\epsilon = 1$ (\finding{F-01}) every model variant
+  produces the same action distribution, so differences between the historical feature-subset results
+  cannot be attributed to the features: they arise from sampling variation in a random schedule. This
+  is the most serious threat, and it is decisive for any claim about learned behaviour.
+\item \textbf{Historical training.} Single-sample replay (\finding{F-10}) collapsed the BN statistics,
+  action 0 had no training target (\finding{F-05}), and the reward was misread for every subset
+  (\finding{F-12}). Even a greedy evaluation of the historical subset models would therefore compare
+  models trained on different, partly arbitrary objectives.
+\item \textbf{Ablation confound.} If the reward is computed from the observed features
+  (\finding{F-13}), removing a feature changes both the information and the objective. The fixed
+  reward removes this confound by construction (\cref{eq:reward}).
+\item \textbf{Training--evaluation mismatch.} The MTTC input differed by a factor of ten
+  (\finding{F-16}); corrected by \code{consistent_state}.
+\item \textbf{Override.} The static-degrade override deploys a random MTD after 2000 units without
+  one. It applies to every policy equally, but it caps how passive any policy can be, so
+  ``never deploy'' is not truly passive.
+\end{itemize}
+
+\subsection{Reproducibility}
+
+\begin{itemize}
+\item Historical seeds were not recorded (\finding{F-28}); only distributional reproduction is
+  possible.
+\item The pilot runner seeds Python, NumPy and TensorFlow per training seed and per scenario, records
+  the commit, and pairs every policy on the same scenario seeds. Host UUIDs remain unseeded; they do
+  not affect the compared records (\cref{sec:equivalence}).
+\item TensorFlow on CPU is deterministic in the equivalence checks run here; GPU training may not be,
+  and should be run with determinism enabled or reported as non-deterministic.
+\item The narrative reproduction report and its committed artefacts disagree (\finding{F-26}); the
+  artefacts are treated as the record.
+\end{itemize}
+
+\subsection{Construct validity}
+
+\begin{itemize}
+\item \textbf{Metric names.} Several output metrics do not measure what their names say
+  (\finding{F-23}); the pilot uses simulated time to each compromise level and the compromised share of
+  all hosts instead.
+\item \textbf{Inputs.} Some inputs measure something other than their intended construct: IP
+  variability (\finding{F-11}), the 60-unit window (\finding{F-24}), attack-path exposure without a
+  target (\finding{F-21}). An ablation of such an input measures the value of the implemented signal,
+  not of the concept its name suggests.
+\item \textbf{Termination.} Episodes end at more than 25\% compromised (\finding{F-22}). The final
+  compromised share is therefore censored near 0.25 for any episode that ends by compromise, which
+  limits its sensitivity as a primary outcome (\cref{sec:pilot}).
+\item \textbf{Reconfiguration cost.} Total MTD duration is a proxy for operational cost. It ignores
+  differences in disruption between techniques.
+\end{itemize}
+
+\subsection{External validity}
+
+MTDSimTime is a stylised simulation with a single attacker model, fixed network generator and
+exponential timings. Results will hold, at most, for this simulator and its parameter ranges. The
+attack-type input is privileged simulator state (\cref{sec:attack-type}); a policy that relies on it
+would not transfer to a defender who cannot observe the attacker's current action. The pilot uses one
+network size (100 nodes) and one decision interval (200).

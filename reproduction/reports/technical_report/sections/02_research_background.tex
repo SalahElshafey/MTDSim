@@ -1,0 +1,30 @@
+\section{Research Background and Objectives}
+\label{sec:background}
+
+Moving target defence changes properties of a system, such as addresses, topology, operating systems
+or services, so that information an attacker has gathered loses value \cite{cho2020toward}. Its
+benefit depends on what is changed and when; frequent movement also costs availability and effort
+\cite{hong2018dynamic}. Adaptive MTD selects actions from the current security situation instead of a
+fixed schedule. When the selector is a reinforcement-learning agent, what it can distinguish is
+bounded by its state representation: inputs it does not receive cannot inform a decision, and inputs
+that a real defender could not obtain make simulated success hard to transfer
+\cite{kaelbling1998planning,lesort2018state}.
+
+MTDShield \cite{tay2024using} is a DDQN controller \cite{vanhasselt2016deep,mnih2015human} that
+chooses, at each decision point, between no action and one of four MTD techniques, using five
+``static'' inputs and six ``time-series'' inputs computed by MTDSimTime \cite{zhang2023evaluating}.
+Ho \cite{ho2024using} trained models on subsets of the same inputs. Tay identifies the contribution of
+individual inputs as future work \cite{tay2024using}.
+
+\paragraph{Research question.} \emph{How does the choice of state representation affect the security
+effectiveness and reconfiguration behaviour of a DDQN-based adaptive moving target defence controller?}
+
+\paragraph{Objectives.} (i) the contribution of individual features; (ii) redundancy and compensation
+between related features; (iii) the consequences of reduced representations; (iv) the dependence of
+decisions on privileged simulator information; (v) the feasibility of a defender-observable
+representation; and (vi) the relationship between security effectiveness and reconfiguration effort.
+
+\paragraph{Design principle.} The proposal commits to varying \emph{only} the controller's
+observation while the architecture, action space, environment, training settings and reward stay
+fixed. \Cref{sec:reward,sec:validity} show that the original implementation cannot meet this
+commitment without correction, which is why corrective work precedes the feature study.

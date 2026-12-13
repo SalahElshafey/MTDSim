@@ -1,0 +1,25 @@
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  % Simulator
+  \node[box,minimum width=3.6cm] (net) {\textbf{TimeNetwork}\\hosts, subnets, exposed endpoints};
+  \node[box,above=of net,minimum width=3.6cm] (att) {\textbf{Attacker process}\\scan $\rightarrow$ exploit $\rightarrow$ move};
+  \node[box,below=of net,minimum width=3.6cm] (mtd) {\textbf{MTD operations}\\topology, IP, OS, service};
+  \node[fit=(att)(net)(mtd),draw=linegrey,dashed,rounded corners,inner sep=6pt,label={[font=\small\bfseries]above:MTDSimTime (SimPy)}] (sim) {};
+
+  % Controller
+  \node[newbox,right=20mm of att] (meas) {\textbf{Measure inputs}\\\texttt{observation.measure\_features}\\11 values $x_t$};
+  \node[box,below=of meas] (obs) {\textbf{Observation} $o_t = g_S(x_t)$\\select, zero, optionally scale};
+  \node[box,below=of obs] (q) {\textbf{DDQN} $Q(o_t,\cdot)$\\$\epsilon$-greedy, 5 actions};
+  \node[box,right=8mm of obs] (rew) {\textbf{Reward}\\$R(x_t,a_t,x_{t+1})$};
+  \node[box,below=of rew] (mem) {\textbf{Replay memory}\\2{,}000 transitions};
+  \node[fit=(meas)(obs)(q)(rew)(mem),draw=linegrey,dashed,rounded corners,inner sep=6pt,label={[font=\small\bfseries]above:MTDShield controller}] (ctl) {};
+
+  \draw[arr] (att) -- (net);
+  \draw[arr] (mtd) -- (net);
+  \draw[arr] (net.east) -- ++(6mm,0) |- (meas.west);
+  \draw[arr] (meas) -- (obs);
+  \draw[arr] (obs) -- (q);
+  \draw[arr] (q.west) -- ++(-6mm,0) |- node[note,pos=0.75,below]{action $a_t$} (mtd.east);
+  \draw[arr] (meas.east) -| (rew.north);
+  \draw[arr] (rew) -- (mem);
+  \draw[arr] (mem.west) -- node[note,above]{replay} (q.east);
+\end{tikzpicture}

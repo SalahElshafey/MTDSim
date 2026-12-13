@@ -1,0 +1,9 @@
+python 3.11.18
+platform Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39
+tensorflow 2.17.1
+keras 3.5.0
+numpy 1.26.4
+pandas 2.2.3
+simpy 4.0.1
+networkx 3.3
+commit 816db80b585db814b16bf4c6cdf9d04fe65341e7
