@@ -10,7 +10,9 @@ in every condition, so each comparison starts from the same networks.
 
 Original and corrected code are the same branch (`pilot/no-action-fix`). The corrections are off
 unless `--corrections all` is given, and `reproduction/tests` checks that the code then behaves
-exactly like the original. To run the untouched original instead, check out `main` for A and B.
+exactly like the original. To run the untouched original instead, use commit `5c0d8e5`
+(`git switch --detach 5c0d8e5`) for A and B. Do **not** use `main`: in this fork, `main` is Marc
+Labouchardiere's dissertation repository (forked from `marc-la/MTDSim`), whose simulator was restructured and repaired.
 
 ## 1. One-time setup
 

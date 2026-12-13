@@ -382,7 +382,7 @@ def  execute_ai_training(features, start_time=0, finish_time=None, scheme='mtd_a
                        target_layer=4, total_database=2, terminate_compromise_ratio=0.8, new_network=False,
                        state_size=3, action_size=5, time_series_size=3, gamma=0.95, epsilon=1.0, epsilon_min=0.01, epsilon_decay=0.995, batch_size=32, train_start=1000, episodes=1000,
                        file_name=None, static_degrade_factor = 2000,
-                       corrections=None, model_save_path=None, episode_summaries=None):
+                       corrections=None, model_save_path=None, episode_summaries=None, deploy_cost=0.0):
     """
     :param start_time: the time to start the simulation, need to load timestamp-based snapshots if set start_time > 0
     :param finish_time: the time to finish the simulation. Set to None will run the simulation until
@@ -465,7 +465,7 @@ def  execute_ai_training(features, start_time=0, finish_time=None, scheme='mtd_a
                                         main_network=main_network, target_network=target_network, memory=memory, 
                                         gamma=gamma, epsilon=epsilon, epsilon_min=epsilon_min, epsilon_decay=epsilon_decay, 
                                         batch_size=batch_size, train_start=train_start, static_degrade_factor = static_degrade_factor,
-                                        corrections=corrections)
+                                        corrections=corrections, deploy_cost=deploy_cost)
             mtd_operation.proceed_mtd()
             security_metric_record = mtd_operation.security_metric_record
         # save snapshot by time
@@ -488,6 +488,8 @@ def  execute_ai_training(features, start_time=0, finish_time=None, scheme='mtd_a
                 "mtds_executed": int(len(time_network.get_mtd_stats().get_record())),
                 "compromised_hosts": int(len(adversary.get_compromised_hosts())), "total_hosts": int(total_nodes),
                 "transitions_stored": dict(mtd_operation.transitions_stored), "memory_size": len(memory),
+                "reward_sum": float(sum(mtd_operation.rewards)),
+                "reward_mean": float(sum(mtd_operation.rewards) / len(mtd_operation.rewards)) if mtd_operation.rewards else None,
             })
 
         if episode % 10 == 0:
@@ -511,7 +513,7 @@ def  execute_ai_model(features, start_time=0, finish_time=None, scheme='mtd_ai',
                        checkpoints=None, total_nodes=50, total_endpoints=5, total_subnets=8, total_layers=4,
                        target_layer=4, total_database=2, terminate_compromise_ratio=0.8, new_network=False,
                        epsilon=1.0, attacker_sensitivity=1, model_path=None, static_degrade_factor = 2000,
-                       corrections=None):
+                       corrections=None, baseline=None):
     """
     :param start_time: the time to start the simulation, need to load timestamp-based snapshots if set start_time > 0
     :param finish_time: the time to finish the simulation. Set to None will run the simulation until
@@ -589,7 +591,7 @@ def  execute_ai_model(features, start_time=0, finish_time=None, scheme='mtd_ai',
                                     attack_operation=attack_operation, proceed_time=0,
                                     mtd_trigger_interval=mtd_interval, custom_strategies=custom_strategies, adversary=adversary,
                                     main_network=main_network, epsilon=epsilon, attacker_sensitivity=attacker_sensitivity, static_degrade_factor = static_degrade_factor,
-                                    corrections=corrections)
+                                    corrections=corrections, baseline=baseline)
         mtd_operation.proceed_mtd()
         security_metrics_record = mtd_operation.security_metrics_record
 

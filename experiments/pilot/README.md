@@ -1,8 +1,8 @@
 # MTDShield pilot
 
-Trains the MTDShield DDQN with the corrections switched on, then compares the greedy controller with
-random actions on the same scenarios. The aim is to check that the controller learns a policy that
-responds to the network state before any state-representation experiments.
+Trains the MTDShield DDQN with the corrections switched on, then evaluates it greedily (ε = 0)
+against fixed baselines on the same held-out scenarios. The aim is to establish that the controller
+learns a policy that responds to the network state before any state-representation experiments.
 
 **Status:** prepared, not run. `run_pilot.py` will not start until `approved_by_supervisor` is set to
 `true` in `pilot_config.json`.
@@ -10,52 +10,111 @@ responds to the network state before any state-representation experiments.
 ## Why the corrections are needed
 
 In the original code, choosing "no action" (action 0) makes the controller decide again at the same
-simulated time. A greedy controller that prefers action 0 therefore stops the clock. The stored
-evaluations only finished because they ran at ε = 1.0, where every action is random. The saved
-checkpoints also respond very little to their inputs, because training fitted one sample at a time and
-the BatchNormalization statistics collapsed. Evidence is in `reproduction/reports/`.
+simulated time, so a greedy controller that prefers action 0 stops the clock. The stored evaluations
+only finished because they ran at ε = 1.0, where every action is random and the model is never asked.
+The saved checkpoints are also broken as trained models: their BatchNormalization `moving_variance`
+is exactly 0 in 4 of 5 layers (read directly from the `.h5` file), the result of training on one
+sample at a time. Evidence is in `reproduction/reports/`.
 
 ## Corrections
 
-All corrections live in `mtdnetwork/mtdai/mtd_ai.py` (`CORRECTIONS`) and are **off by default**, so the
-original behaviour is unchanged unless a caller switches them on. `experiments/run.py` passes them
-through to training (`execute_ai_training`) and evaluation (`execute_ai_model`).
+All corrections are in `mtdnetwork/mtdai/mtd_ai.py` (`CORRECTIONS`) and are **off by default**. With
+all of them off, the code reproduces the original exactly: same attack records, MTD records and
+trained weights for the same seeds (checked against commit `36d2fb0`), and `reproduction/tests`
+checks the original defects are still there.
 
 | Switch | Original behaviour | When switched on | Used in |
 |---|---|---|---|
-| `no_action_waits` | Action 0 decides again at the same time | Action 0 waits one decision interval without deploying an MTD; training stores the wait as a transition | evaluation, training |
+| `no_action_waits` | Action 0 decides again at the same time | Action 0 waits one decision interval without deploying | evaluation, training |
 | `register_once` | Each chosen MTD is queued twice | Queued once | evaluation, training |
-| `bounded_override` | The forced deployment after 2,000 s draws from 1 to n + 1, and n + 1 has no MTD | Draws from 1 to n | evaluation, training |
+| `bounded_override` | The forced deployment after 2,000 time units draws from 1 to n + 1, and n + 1 has no MTD | Draws from 1 to n | evaluation, training |
 | `single_policy_draw` | Training makes a first decision that is always overwritten | One decision per step | training |
-| `terminal_transitions` | `done` is always false | `done` is true when a step ends the episode | training |
-| `batched_replay` | Replay fits the 32 sampled transitions one at a time | Fits them in one call, so BatchNormalization sees real batches | training |
-| `log_decisions` | No decision record | Records time, branch (random, greedy or override), action, Q-values and outcome of every decision | evaluation, training |
+| `terminal_transitions` | `done` is always false | `done` is true when the network is compromised | training |
+| `batched_replay` | Replay fits 32 transitions one at a time, collapsing BatchNormalization | One fit on the whole minibatch | training |
+| `log_decisions` | No decision record | Time, branch (random, greedy, override, baseline), action, Q-values and outcome of every decision | evaluation, training |
+| `consistent_state` | Training divides the MTTC input by 10, evaluation does not | Both measure it the same way | training |
+| `scale_inputs` | Raw inputs (time since last MTD reaches 2,000, MTD frequency is about 0.005) | Each input divided by a fixed reference scale and clipped to [0, 5] (`observation.FEATURE_SCALE`) | evaluation, training |
+| `decision_transitions` | A transition only when an MTD finishes; suspended or dropped deployments, and waits, teach nothing | One transition per decision, from that decision to the next; needs `no_action_waits` | training |
+| `fixed_reward` | Reward from the *observed* inputs, min-max scaled against replay memory, and read from the wrong positions for any feature subset | Reward from **all** inputs by name, on fixed scales, whatever the controller observes, minus `deploy_cost` for each deployment; needs `decision_transitions` | training |
 
-Not changed, pending decisions: reward weights, input scaling, the LSTM input design, the 25% stop
-and attacker sensitivity.
+`deploy_cost` (in `pilot_config.json`, or `--deploy-cost`) is the reward charged each time the
+controller deploys an MTD. Without it, deploying is never worse than waiting, so "always deploy" is
+optimal and reconfiguration behaviour cannot differ between state representations.
+
+Not changed, pending decisions: the reward weights, the LSTM input design (six different inputs fed
+as one sequence), the 25% stop, attack-triggered decisions, and the input definitions themselves
+(the 60-unit window, `ip_variability` reading 0 when the host count is unchanged). Changing an input's
+definition is part of the feature study, not a platform fix.
+
+## Evaluation
+
+Every policy runs on the same 30 held-out scenario seeds, so results are paired by scenario:
+
+| Policy | What it is |
+|---|---|
+| `ddqn_greedy` | the trained controller at ε = 0 |
+| `uniform_random` | uniform over the five actions: what the original evaluation measured |
+| `always_deploy` | a random MTD at every decision: the periodic random schedule |
+| `never_deploy` | waits every time; only the 2,000-unit forced deployment moves |
+
+A training seed **passes** when all three hold:
+1. fewer hosts compromised than `uniform_random` (95% interval of the paired difference below 0);
+2. at most 25% more MTD time than `uniform_random`;
+3. the greedy choices depend on the state: no single action takes more than 95% of them.
+
+The pilot passes when at least 2 of the 3 training seeds pass.
 
 ## Running
 
-From the repository root, with the environment in `reproduction/environment/SETUP.md`:
+The environment is in `reproduction/environment/SETUP.md`. Commands are for PowerShell from the
+repository root; `$PY` is the environment's Python.
 
-```bash
-python -m pytest experiments/pilot/tests -q            # the corrections behave as intended
-python -m pytest reproduction/tests -q                 # the original behaviour is unchanged
+```powershell
+$PY = "C:\Users\salah\.venvs\mtdshield-py311\Scripts\python.exe"
+
+# 1. Check the code (about 40 s)
+& $PY -m pytest experiments/pilot/tests -q -p no:cacheprovider -W ignore    # 19 passed: the corrections
+cd reproduction
+& $PY -m pytest tests -q -p no:cacheprovider -W ignore                     # 35 passed: original behaviour unchanged
+cd ..
 ```
 
-After the settings in `pilot_config.json` are approved, set `approved_by_supervisor` to `true`,
-record the date in `approval_note`, then:
+After the settings are approved, set `approved_by_supervisor` to `true` in `pilot_config.json` and
+record the date in `approval_note`. Then:
 
-```bash
-python experiments/pilot/run_pilot.py smoke            # 25 nodes, execution check only
-python experiments/pilot/run_pilot.py train --seed 1   # repeat for seeds 2 and 3
-python experiments/pilot/run_pilot.py evaluate --seed 1
-python experiments/pilot/run_pilot.py summarise
+```powershell
+# 2. Execution check, 25 nodes (about 10 s; not a result)
+& $PY experiments/pilot/run_pilot.py smoke
+
+# 3. Choose the deployment cost on seed 1 (one model per cost)
+foreach ($c in 0, 1, 3) {
+    & $PY experiments/pilot/run_pilot.py train --seed 1 --deploy-cost $c
+    & $PY experiments/pilot/run_pilot.py evaluate --seed 1 --deploy-cost $c
+    & $PY experiments/pilot/run_pilot.py summarise --deploy-cost $c
+}
 ```
 
-The random comparison uses the same code path at ε = 1.0, with the same corrections, interval and
-scenario seeds; only the way actions are chosen differs.
+Pick the smallest cost at which the controller both waits sometimes and keeps compromise low, write it
+into `training.deploy_cost`, then train the other seeds with it:
 
-Outputs go to `experiments/pilot/output/`, which is not tracked by git. The first thing to check is
-`decisions_seed<N>.jsonl`: if the greedy controller chooses the same action in every state, it is
-still not using its inputs.
+```powershell
+# 4. The pilot proper
+foreach ($s in 1, 2, 3) {
+    & $PY experiments/pilot/run_pilot.py train --seed $s
+    & $PY experiments/pilot/run_pilot.py evaluate --seed $s
+}
+& $PY experiments/pilot/run_pilot.py summarise
+```
+
+## Outputs
+
+Everything goes to `experiments/pilot/output/` (not tracked by git), named by cost and seed:
+
+| File | Contents | Look at |
+|---|---|---|
+| `training_cost<c>_seed<N>.json` | one summary per episode: ε, actions, MTDs, compromised hosts, rewards | `reward_sum` should rise as ε falls |
+| `evaluation_cost<c>_seed<N>.csv` | one row per scenario and policy | `hcr_total_at_horizon`, `mtd_total_duration` |
+| `decisions_cost<c>_seed<N>.jsonl` | every decision with its Q-values | does the greedy action change with the state? |
+| `summary_cost<c>.json` | each policy's means, paired differences, the three checks | `passes`, `proceed_to_feature_study` |
+| `models/ddqn_cost<c>_seed<N>.h5` | trained controller | |
+| `*.log` | the simulator's printed output | |

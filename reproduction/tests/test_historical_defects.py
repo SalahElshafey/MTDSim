@@ -173,16 +173,19 @@ def test_reward_depends_on_the_selected_feature_list():
     assert "enumerate(static_features)" in source and "enumerate(time_features)" in source
 
 
+# The controller inputs are measured in mtdnetwork/mtdai/observation.py, shared by training and evaluation.
 def test_shortest_path_variability_uses_two_smallest_lengths_not_two_latest():
-    source = (REPO_ROOT / "mtdnetwork/operation/mtd_ai_operation.py").read_text(encoding="utf-8")
-    assert "sorted_lengths = sorted(path_lengths)" in source
-    assert "abs(sorted_lengths[1] - sorted_lengths[0])" in source
+    source = (REPO_ROOT / "mtdnetwork/mtdai/observation.py").read_text(encoding="utf-8")
+    assert "path_lengths = sorted(len(path) for path in network.scorer.shortest_path_record)" in source
+    assert "abs(path_lengths[1] - path_lengths[0])" in source
 
 
 def test_controller_hcr_is_a_sixty_unit_recent_window():
-    source = (REPO_ROOT / "mtdnetwork/operation/mtd_ai_operation.py").read_text(encoding="utf-8")
-    assert "comp_check_interval = 60" in source
-    assert "record['start_time'] > (self.env.now - comp_check_interval)" in source
+    from mtdnetwork.mtdai.observation import COMPROMISE_WINDOW
+
+    source = (REPO_ROOT / "mtdnetwork/mtdai/observation.py").read_text(encoding="utf-8")
+    assert COMPROMISE_WINDOW == 60
+    assert 'record["start_time"] > (now - COMPROMISE_WINDOW)' in source
 
 
 def test_target_node_none_makes_attack_path_exposure_cover_all_hosts(isolated_cwd):
@@ -202,3 +205,19 @@ def test_segment_trials_reconstructs_historical_trials():
     frame = segment_trials(pd.DataFrame(rows))
     assert frame["trial_id"].nunique() == 2
     assert list(frame["checkpoint"]) == [0.05, 0.1, 0.15, 0.2, 0.25, 0.05, 0.1]
+
+
+def test_reward_reads_the_wrong_positions_for_a_feature_subset():
+    """The state is full width with unselected inputs zeroed, but calculate_reward indexes it by position
+    in the selected list, so an ROA-only or risk-only reward never sees ROA or risk change."""
+    from mtdnetwork.mtdai.mtd_ai import calculate_reward
+
+    def state(selected, values):
+        names = ["host_compromise_ratio", "attack_path_exposure", "overall_asr_avg", "roa", "risk"]
+        return np.array([v if n in selected else 0 for n, v in zip(names, values)], dtype=float)
+
+    before, after, series = [0.1, 0.2, 0.3, 1.0, 2.0], [0.1, 0.2, 0.3, 3.0, 5.0], np.zeros(6)
+    full = ["host_compromise_ratio", "attack_path_exposure", "overall_asr_avg", "roa", "risk"]
+    assert calculate_reward(state(full, before), series, state(full, after), series, full, [], []) == -375.0
+    for subset in (["roa"], ["risk"], ["roa", "risk"]):
+        assert calculate_reward(state(subset, before), series, state(subset, after), series, subset, [], []) == 0.0

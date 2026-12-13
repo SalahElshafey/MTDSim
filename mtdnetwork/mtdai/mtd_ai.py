@@ -7,6 +7,8 @@ import numpy as np
 import random
 from collections import deque
 import pandas as pd
+
+from mtdnetwork.mtdai.observation import scale
 # Define the neural network architecture
 def create_network(state_size, action_size, time_series_size):
     # Static feature extraction module
@@ -68,14 +70,25 @@ CORRECTIONS = {
     "terminal_transitions": False,  # training marks a step that ends the episode as done
     "batched_replay": False,        # replay fits the whole minibatch in one call instead of one sample at a time
     "log_decisions": False,         # record every decision: time, branch, action, Q-values and outcome
+    "consistent_state": False,      # training measures MTTC as evaluation does (the original training divided it by 10)
+    "scale_inputs": False,          # the controller sees each input divided by a fixed reference scale
+    "decision_transitions": False,  # training stores one transition per decision, ending at the next decision
+    "fixed_reward": False,          # the reward uses every input on fixed scales, whatever the controller observes
 }
+
+# Corrections that only make sense together with another one.
+REQUIRES = {"decision_transitions": "no_action_waits", "fixed_reward": "decision_transitions"}
 
 
 def resolve_corrections(corrections=None):
     unknown = set(corrections or {}) - set(CORRECTIONS)
     if unknown:
         raise ValueError(f"unknown corrections: {sorted(unknown)}")
-    return {**CORRECTIONS, **(corrections or {})}
+    resolved = {**CORRECTIONS, **(corrections or {})}
+    for correction, needed in REQUIRES.items():
+        if resolved[correction] and not resolved[needed]:
+            raise ValueError(f"the {correction} correction needs {needed}")
+    return resolved
 
 
 def choose_action_logged(state, time_series, main_network, action_size, epsilon):
@@ -163,6 +176,42 @@ def normalize_array(arr, min_val=None, max_val=None):
 
 
 
+# The original reward weights, unchanged. A change that lowers exposure, attack success, ROA or
+# risk, or raises MTTC, path variability or IP variability, is rewarded.
+REWARD_WEIGHTS = {
+    "host_compromise_ratio": 0,
+    "attack_path_exposure": -75,
+    "overall_asr_avg": -75,
+    "roa": -75,
+    "risk": -75,
+    "mtd_freq": 0,
+    "overall_mttc_avg": 75,
+    "time_since_last_mtd": 0,
+    "shortest_path_variability": 75,
+    "ip_variability": 75,
+    "attack_type": 0,
+}
+
+
+def security_reward(before, after, action, deploy_cost=0.0):
+    """
+    Reward for one decision (the fixed_reward correction).
+
+    `before` and `after` map every input name to its measured value at this decision and the next,
+    whatever the controller observes, so removing an input from the observation leaves the reward
+    unchanged. Each change is put on the input's fixed reference scale instead of the min-max range
+    of the current replay memory, which drifts as the memory fills.
+
+    `deploy_cost` is charged once for each decision that deploys an MTD (action > 0). The original
+    reward charges nothing for moving, so deploying is never worse than waiting.
+    """
+    reward = sum(weight * (scale(name, after[name]) - scale(name, before[name]))
+                 for name, weight in REWARD_WEIGHTS.items() if weight)
+    if action > 0:
+        reward -= deploy_cost
+    return float(reward)
+
+
 def calculate_reward( current_state, current_time_series, next_state, next_time_series, static_features, time_features, memory):
  
     reward = 0
@@ -209,35 +258,16 @@ def calculate_reward( current_state, current_time_series, next_state, next_time_
         norm_next_time_series = next_time_series
     # print(norm_current_state, norm_next_state,norm_current_time_series, norm_next_time_series )
     # print(norm_current_state,norm_current_time_series)
-    # Dynamic weights based on context
-    context_multiplier = 1  # Adjust this dynamically based on system context
-    dynamic_weights = {
-        "host_compromise_ratio": 0,
-        "attack_path_exposure": -75 * context_multiplier,
-        "overall_asr_avg": -75 * context_multiplier,
-        "roa": -75 * context_multiplier,
-        "risk": -75 * context_multiplier,
-        
-    }
-
-    # Include time series features in the dynamic weights
-    time_series_weights = {
-        "mtd_freq": 0,
-        "overall_mttc_avg": 75 * context_multiplier,
-        "time_since_last_mtd": 0,
-        "shortest_path_variability": 75 * context_multiplier,
-        "ip_variability": 75 * context_multiplier,
-        "attack_type": 0
-    }
-
-    # Calculate reward using normalized or raw values
+    # Calculate reward using normalized or raw values.
+    # Note: `index` counts positions in the selected feature list while the arrays are full width, so
+    # for any subset of features the deltas are read from the wrong positions. security_reward fixes this.
     for index, feature in enumerate(static_features):
         delta = (norm_next_state[index] - norm_current_state[index])
-        reward += delta * dynamic_weights.get(feature, 0)
-     
+        reward += delta * REWARD_WEIGHTS.get(feature, 0)
+
     for index, time_series_feature in enumerate(time_features):
         delta = (norm_next_time_series[index] - norm_current_time_series[index])
-        reward += delta * time_series_weights.get(time_series_feature, 0)
+        reward += delta * REWARD_WEIGHTS.get(time_series_feature, 0)
     # Print normalized values
     # print("\nNormalized Current State:")
     # print(norm_current_state)

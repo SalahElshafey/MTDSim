@@ -4,7 +4,8 @@ import simpy
 from mtdnetwork.component.mtd_scheme import MTDScheme
 from mtdnetwork.statistic.evaluation import Evaluation
 import numpy as np
-from mtdnetwork.mtdai.mtd_ai import update_target_model, choose_action, choose_action_logged, replay, calculate_reward, resolve_corrections
+from mtdnetwork.mtdai.mtd_ai import update_target_model, choose_action, choose_action_logged, replay, calculate_reward, resolve_corrections, security_reward
+from mtdnetwork.mtdai.observation import measure_features, observe
 import pandas as pd
 import random
 from mtdnetwork.component.host import Host
@@ -14,8 +15,9 @@ class MTDAITraining:
     def __init__(self,security_metric_record, features,env, end_event, network, attack_operation, scheme, adversary, proceed_time=0,
                  mtd_trigger_interval=None, custom_strategies=None, main_network=None, target_network=None, memory=None,
                  gamma=None, epsilon=None, epsilon_min=None, epsilon_decay=None, train_start=None, batch_size=None, attacker_sensitivity = 1, static_degrade_factor = 2000,
-                 corrections=None):
+                 corrections=None, deploy_cost=0.0):
         """
+        :param deploy_cost: reward charged for each decision that deploys an MTD (fixed_reward correction only)
         :param env: the parameter to facilitate simPY env framework
         :param network: the simulation network
         :param attack_operation: the attack operation
@@ -55,36 +57,69 @@ class MTDAITraining:
         self.security_metric_record = security_metric_record
         self.attacker_sensitivity = attacker_sensitivity
         self.static_degrade_factor = static_degrade_factor
-        self.attack_dict = {"SCAN_HOST": 1, "ENUM_HOST": 2, "SCAN_PORT": 3, "EXPLOIT_VULN": 4, "SCAN_NEIGHBOR": 5, "BRUTE_FORCE": 6}
 
         self.evaluation = Evaluation(self.network, self.adversary, self.security_metric_record)
         # See mtd_ai.CORRECTIONS; with none switched on the original behaviour is unchanged.
         self.corrections = resolve_corrections(corrections)
         self.decision_log = []
         self.transitions_stored = {"wait": 0, "mtd": 0, "terminal": 0}
+        self.rewards = []  # reward of every transition stored this episode
+        self.deploy_cost = deploy_cost
+        # The decision awaiting its outcome (decision_transitions correction): its measurements,
+        # observation and action. Its transition is stored at the next decision.
+        self._pending = None
 
     def _is_compromised(self):
         return self.network.is_compromised(compromised_hosts=self.attack_operation.get_adversary().get_compromised_hosts())
 
-    def _store_transition(self, state, time_series, action, kind):
-        """Observe the next state, add one transition to replay memory and run a replay step."""
-        new_state, new_time_series = self.get_state_and_time_series()
-        reward = calculate_reward(state, time_series, new_state, new_time_series, self.features['static'], self.features['time'], self.memory)
-        done = bool(self.corrections["terminal_transitions"] and self._is_compromised())
-        self.memory.append((state, time_series, action, reward, new_state, new_time_series, done))
+    def _measure(self):
+        """Every input, measured as the original training code does unless consistent_state is on."""
+        divisor = 1.0 if self.corrections["consistent_state"] else 10.0
+        return measure_features(self.network, self.adversary, self.env.now, self.attacker_sensitivity, mttc_divisor=divisor)
+
+    def _remember(self, state, time_series, action, reward, next_state, next_time_series, done, kind):
+        """Add one transition to replay memory and run a replay step."""
+        self.memory.append((state, time_series, action, reward, next_state, next_time_series, done))
+        self.rewards.append(float(reward))
         self.transitions_stored[kind] += 1
         if done:
             self.transitions_stored["terminal"] += 1
         replay(self.memory, self.main_network, self.target_network, self.batch_size, self.gamma, self.epsilon, self.epsilon_min,
                self.epsilon_decay, self.train_start, batched=self.corrections["batched_replay"])
 
+    def _store_transition(self, state, time_series, action, kind):
+        """Original transition: observe the next state now and reward the change in the observed inputs."""
+        new_state, new_time_series = self.get_state_and_time_series()
+        reward = calculate_reward(state, time_series, new_state, new_time_series, self.features['static'], self.features['time'], self.memory)
+        done = bool(self.corrections["terminal_transitions"] and self._is_compromised())
+        self._remember(state, time_series, action, reward, new_state, new_time_series, done, kind)
+
+    def _close_pending_decision(self, measured, observed, done):
+        """Store the pending decision's transition, now that the next decision point has been reached."""
+        if self._pending is None:
+            return
+        before, state, time_series, action = self._pending
+        self._pending = None
+        if self.corrections["fixed_reward"]:
+            reward = security_reward(before, {**measured[0], **measured[1]}, action, self.deploy_cost)
+        else:
+            reward = calculate_reward(state, time_series, *observed, self.features['static'], self.features['time'], self.memory)
+        self._remember(state, time_series, action, reward, *observed, done, "wait" if action == 0 else "mtd")
+
+    def _choose(self, state, time_series, static_period):
+        """Pick an action: forced deployment after a long static period, otherwise the epsilon-greedy policy."""
+        if static_period > self.static_degrade_factor:
+            highest = len(self.custom_strategies) if self.corrections["bounded_override"] else len(self.custom_strategies) + 1
+            return random.randint(1, highest), "override", None
+        if self.corrections["log_decisions"]:
+            return choose_action_logged(state, time_series, self.main_network, len(self.custom_strategies) + 1, self.epsilon)
+        return choose_action(state, time_series, self.main_network, len(self.custom_strategies) + 1, self.epsilon), None, None
 
     def proceed_mtd(self):
         if self.network.get_unfinished_mtd():
             for k, v in self.network.get_unfinished_mtd().items():
                 self._mtd_scheme.suspend_mtd(v)
         self.env.process(self._mtd_trigger_action())
-        
 
     def _mtd_trigger_action(self):
         """
@@ -92,14 +127,24 @@ class MTDAITraining:
         Select Execute or suspend/discard MTD strategy
         based on the given resource occupation condition
         """
+        per_decision = self.corrections["decision_transitions"]
         while True:
             # terminate the simulation if the network is compromised
-            if self.network.is_compromised(compromised_hosts=self.attack_operation.get_adversary().get_compromised_hosts()):
+            if self._is_compromised():
+                if per_decision and self._pending is not None:
+                    measured = self._measure()
+                    observed = observe(*measured, self.features, scaled=self.corrections["scale_inputs"])
+                    self._close_pending_decision(measured, observed, done=self.corrections["terminal_transitions"])
                 if not self.end_event.triggered:  # Check if the event has not been triggered yet (will crash without this check)
                     self.end_event.succeed()
                 return
 
-            state, time_series = self.get_state_and_time_series()
+            measured = self._measure()
+            observed = observe(*measured, self.features, scaled=self.corrections["scale_inputs"])
+            if per_decision:
+                self._close_pending_decision(measured, observed, done=False)
+
+            state, time_series = observed
             static_period = self.env.now - self.network.get_last_mtd_triggered_time()
 
             if not self.corrections["single_policy_draw"]:
@@ -107,32 +152,24 @@ class MTDAITraining:
                 action = choose_action(state, time_series, self.main_network, 5, self.epsilon)
 
                 # Static network degradation factor (if exceed 1000 force to deploy MTD)
-
                 while (self.env.now - self.network.get_last_mtd_triggered_time()) > 2000 and action == 0:
-                    action =  choose_action(state, time_series, self.main_network, 5, self.epsilon)
+                    action = choose_action(state, time_series, self.main_network, 5, self.epsilon)
 
-            # Static network degradation factor (if exceed static factor force to deploy MTD)
-            branch, q_values = None, None
-            if static_period > self.static_degrade_factor:
-                highest = len(self.custom_strategies) if self.corrections["bounded_override"] else len(self.custom_strategies) + 1
-                action = random.randint(1, highest)
-                branch = "override"
-            elif self.corrections["log_decisions"]:
-                action, branch, q_values = choose_action_logged(state, time_series, self.main_network, len(self.custom_strategies) + 1, self.epsilon)
-            else:
-                action = choose_action( state, time_series, self.main_network, len(self.custom_strategies) + 1, self.epsilon)
+            action, branch, q_values = self._choose(state, time_series, static_period)
             if self.corrections["log_decisions"]:
                 self.decision_log.append({"sim_time": float(self.env.now), "branch": branch, "action": int(action), "epsilon": float(self.epsilon)})
-
+            if per_decision:
+                self._pending = ({**measured[0], **measured[1]}, state, time_series, action)
 
             if action > 0 or self.network.get_last_mtd_triggered_time() == 0:
                 self.network.set_last_mtd_triggered_time(self.env.now)
 
             if action == 0 and self.corrections["no_action_waits"]:
-                # No action: wait one decision interval, then learn from what happened meanwhile.
+                # No action: wait one decision interval.
                 yield self.env.timeout(exponential_variates(self._mtd_scheme.get_mtd_trigger_interval(),
                                                             self._mtd_scheme.get_mtd_trigger_std()))
-                self._store_transition(state, time_series, 0, "wait")
+                if not per_decision:
+                    self._store_transition(state, time_series, 0, "wait")
 
             if action > 0:
                 # register an MTD
@@ -148,7 +185,7 @@ class MTDAITraining:
                     mtd = self._mtd_scheme.trigger_suspended_mtd()
                 else:
                     mtd = self._mtd_scheme.trigger_mtd()
-            
+
                 if self.logging:
                     logging.info('MTD: %s triggered %.1fs' % (mtd.get_name(), self.env.now + self._proceed_time))
 
@@ -187,7 +224,7 @@ class MTDAITraining:
 
         # if network is already compromised while executing mtd:
         if self.network.is_compromised(compromised_hosts=self.attack_operation.get_adversary().get_compromised_hosts()):
-            if self.corrections["terminal_transitions"]:
+            if self.corrections["terminal_transitions"] and not self.corrections["decision_transitions"]:
                 # The episode ended while this MTD ran, so store it as a terminal transition.
                 self._store_transition(state, time_series, action, "mtd")
             return
@@ -211,8 +248,9 @@ class MTDAITraining:
         # interrupt adversary
         self._interrupt_adversary(env, mtd)
 
-        # update reinforcement learning model
-        self._store_transition(state, time_series, action, "mtd")
+        # update reinforcement learning model (with decision_transitions, the decision loop does this)
+        if not self.corrections["decision_transitions"]:
+            self._store_transition(state, time_series, action, "mtd")
 
         # Update time since last MTD operation
         self.network.last_mtd_triggered_time = self.env.now
@@ -275,146 +313,5 @@ class MTDAITraining:
    
     
     def get_state_and_time_series(self):
-
-        previous_ips = self.network.scorer.current_hosts_ip
-        unique_hosts = []
-        for host_id in self.network.nodes:
-            host_ip_address = self.network.graph.nodes[host_id]["host"].ip
-            unique_hosts.append(host_ip_address)
-      
-        # print("\m\m")
-       
-        if previous_ips:
-        
-            ip_variability = 0
-            longer = unique_hosts if len(unique_hosts) > len(previous_ips) else previous_ips
-            shorter = unique_hosts if len(unique_hosts) < len(previous_ips) else previous_ips
-            for i in range(len(longer)):
-                if ((i + 1) > len(shorter)) or (longer[i] != shorter[i]):
-                    ip_variability += 1
-            
-            ip_variability /= len(unique_hosts)
-
-        else:
-            ip_variability = 0
-
- 
-        
-        attack_path_exposure = self.network.attack_path_exposure() 
-
-        shortest_paths = self.network.scorer.shortest_path_record 
-        # Extract the lengths of all paths
-        path_lengths = [len(path) for path in shortest_paths]
-        # Sort the lengths in ascending order
-        sorted_lengths = sorted(path_lengths)
-        # Calculate variability between the two shortest paths
-        if len(sorted_lengths) > 1:
-            shortest_path_variability = abs(sorted_lengths[1] - sorted_lengths[0]) / sorted_lengths[0] 
-        else:
-            shortest_path_variability = 0
-
-
-        # shortest_distance = self.network.get_path_from_exposed(self.network.target_node, self.network.graph)[1]
-        # print(shortest_distance)
-        comp_check_interval = 60
-        record = self.adversary.get_attack_stats().get_record()
-        if 'compromise_host_uuid' in record.columns:
-            compromised_hosts = record[record['compromise_host_uuid'] != 'None'].loc[record['start_time'] > (self.env.now - comp_check_interval)]['compromise_host_uuid'].unique()
-            
-            compromised_num = len(compromised_hosts)
-            print(compromised_num)
-        else:
-            compromised_num = 0    
-        host_compromise_ratio = compromised_num/len(self.network.get_hosts()) 
-
-        time_since_last_mtd = self.env.now - self.network.last_mtd_triggered_time 
-
-        mtd_record = self.network.get_mtd_stats().get_record()
-
-        if len(mtd_record) == 0:
-            mtd_freq = 0
-        else:
-            mtd_freq = len(mtd_record) / (mtd_record.iloc[-1]['finish_time'] - mtd_record.iloc[0]['start_time']) 
-   
-
-        attack_stats = self.adversary.get_network().get_scorer().get_statistics()
-  
-        risk = attack_stats['Vulnerabilities Exploited']['risk'][-1] if attack_stats['Vulnerabilities Exploited']['risk'] else 0
-        roa = attack_stats['Vulnerabilities Exploited']['roa'][-1] if attack_stats['Vulnerabilities Exploited']['roa'] else 0
- 
-
-        if 'cumulative_compromised_hosts' in record.columns:
-            sub_record = record[record['cumulative_compromised_hosts'] <= compromised_num]
-            attempt_hosts = sub_record[sub_record['current_host_uuid'] != -1]['current_host_uuid'].unique()
-            attack_actions = sub_record[sub_record['name'].isin(['SCAN_PORT', 'EXPLOIT_VULN', 'BRUTE_FORCE'])]
-            attack_event_num = 0
-            for host in attempt_hosts:
-                attack_event_num += len(attack_actions[(attack_actions['current_host_uuid'] == host) &
-                                                    (attack_actions['name'] == 'SCAN_PORT')])
-            overall_time_to_compromise = sub_record[sub_record[
-                'name'].isin(['SCAN_PORT', 'EXPLOIT_VULN', 'BRUTE_FORCE'])]['duration'].sum()  
-
-            attack_success_rate = compromised_num / attack_event_num  
-
-            # Calculate Mean Time to Compromise
-            if compromised_num > 0:
-                mean_time_to_compromise = (overall_time_to_compromise / len(sub_record[sub_record[
-                'name'].isin(['SCAN_PORT', 'EXPLOIT_VULN', 'BRUTE_FORCE'])])) /10
-            else:
-                mean_time_to_compromise = 0
-        else:
-            attack_success_rate = 0
-            overall_time_to_compromise = 0
-            mean_time_to_compromise = 0
-
-        
-        
-
-
-        # Not a metric but indicate the attacker type
-        sensitivity_factor = random.random()
-        if sensitivity_factor <= self.attacker_sensitivity:
-            current_attack = self.adversary.get_curr_process()
-            current_attack_value = self.attack_dict.get(current_attack, 7)
-
-            
- 
-        # Create the state and time series arrays
-        # state_array = np.array([host_compromise_ratio,  attack_path_exposure,
-        #                 attack_success_rate, roa, risk, current_attack_value])
-        # time_series_array = np.array([mtd_freq, mean_time_to_compromise])
-        # Define the state_filter dictionary
-        state_filter = {
-            "host_compromise_ratio": host_compromise_ratio,
-            "attack_path_exposure": attack_path_exposure,
-            "overall_asr_avg": attack_success_rate,
-            "roa": roa,
-            "risk": risk,
-
-            
-            
-        }
-
-   
-
-        # Create the time series filter
-        time_series_filter = {
-            "mtd_freq": mtd_freq,
-            "overall_mttc_avg": mean_time_to_compromise,
-            "time_since_last_mtd": time_since_last_mtd,
-            "shortest_path_variability": shortest_path_variability,
-            "ip_variability": ip_variability,
-            "attack_type": current_attack_value,
-        }
-    
-        # Create the state array based on state_filter keys
-        state_array = np.array([value if key in self.features["static"] else 0 for key, value in state_filter.items()])
-
-        time_series_array = np.array([value if key in self.features["time"] else 0 for key, value in time_series_filter.items()])
-
-        # Output the filtered arrays for verification
-        # print("Filtered State Array:", state_array)
-        # print("Filtered Time Series Array:", time_series_array)
-       
-        return state_array, time_series_array
-    
+        """The controller's observation: the measured inputs, zeroed outside the selected features."""
+        return observe(*self._measure(), self.features, scaled=self.corrections["scale_inputs"])

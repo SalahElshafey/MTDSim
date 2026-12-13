@@ -10,7 +10,11 @@
     "single_policy_draw": true,
     "terminal_transitions": true,
     "batched_replay": true,
-    "log_decisions": true
+    "log_decisions": true,
+    "consistent_state": true,
+    "scale_inputs": true,
+    "decision_transitions": true,
+    "fixed_reward": true
   },
 
   "features": {
@@ -22,7 +26,6 @@
   "environment": {
     "total_nodes": 100,
     "finish_time": 5000,
-    "finish_time_note": "To confirm. At 150 nodes and interval 200 the 25% stop was reached at a median time of 7,655; no 100-node run exists yet.",
     "mtd_interval": 200,
     "static_degrade_factor": 2000,
     "attacker_sensitivity": 1
@@ -34,30 +37,35 @@
     "epsilon_start": 1.0,
     "epsilon_min": 0.05,
     "epsilon_decay": 0.98,
-    "epsilon_note": "0.98 per episode reaches about 0.05 by episode 150; the original training script ended near 0.61.",
     "gamma": 0.95,
     "batch_size": 32,
     "train_start": 1000,
     "replay_memory": "2,000 transitions (set in experiments/run.py)",
     "state_size": 5,
-    "time_series_size": 6
+    "time_series_size": 6,
+    "deploy_cost": 1.0,
+    "deploy_cost_note": "Reward charged for each decision that deploys an MTD. Pick it with a short sweep (0, 1, 3) on seed 1, then hold it fixed for every model.",
+    "deploy_cost_sweep": [0, 1, 3]
   },
 
   "evaluation": {
     "scenario_seeds": {"first": 10001, "count": 30},
-    "scenario_note": "Every trained model and both policies use the same 30 held-out scenario seeds, so results are paired by scenario. The seed fixes the initial network; later random draws can differ once the policies act differently.",
+    "scenario_note": "Every model and every policy runs on the same 30 held-out scenario seeds, so results are paired by scenario.",
     "policies": {
-      "ddqn_greedy": {"epsilon": 0.0, "model": "trained"},
-      "matched_random": {"epsilon": 1.0, "model": "trained", "note": "Same code path, corrections, interval and scenarios; at epsilon 1.0 every action is uniform over 0-4 and the model is never asked."}
+      "ddqn_greedy": {"epsilon": 0.0, "note": "the trained controller, never exploring"},
+      "uniform_random": {"epsilon": 1.0, "note": "uniform over the five actions, as in the original evaluation"},
+      "always_deploy": {"baseline": "always_deploy", "note": "a random MTD at every decision (periodic random schedule)"},
+      "never_deploy": {"baseline": "never_deploy", "note": "only the 2,000-unit forced deployment moves"}
     }
   },
 
   "decision_rule": {
-    "note": "Thresholds to agree before any run.",
-    "primary_outcome": "unique compromised hosts / total hosts at finish_time",
-    "min_training_seeds_better": 2,
+    "note": "The controller passes for a training seed when all three checks hold.",
+    "must_beat": "uniform_random",
     "confidence": 0.95,
-    "max_extra_mtd_time_fraction": 0.25
+    "max_extra_mtd_time_fraction": 0.25,
+    "max_modal_action_share": 0.95,
+    "min_training_seeds_passing": 2
   },
 
   "smoke": {

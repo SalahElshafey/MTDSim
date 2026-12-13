@@ -25,6 +25,8 @@ KNOWN_CATEGORIES = {
 CATEGORY_PATTERN = re.compile(r"^[a-z0-9_]+$")
 
 # Corrections that affect evaluation. log_decisions is left out because run_eval.py records decisions itself.
+# Loop corrections only. scale_inputs is left out on purpose: the saved checkpoints were trained on
+# raw inputs, so scaling would show them inputs they never saw.
 EVALUATION_CORRECTIONS = ("no_action_waits", "register_once", "bounded_override")
 
 HISTORICAL_EPSILON = 1.0  # execute_ai_model default; mtd_ai_simulation never overrides it
