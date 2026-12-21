@@ -3,15 +3,19 @@
 
 \subsection{Summary of findings}
 
-The evidence supports five conclusions. The historical evaluations produced by this code select
-actions uniformly at random. The saved all-features checkpoints are numerically degenerate, and the
-mechanism has been confirmed. The historical training loop could not learn when to wait and trained
-the subset models on misread rewards. The historical simulator and metrics are reproduced
+The evidence supports six conclusions. The historical evaluations produced by this code select
+actions uniformly at random; training is unaffected. The saved all-features checkpoint behaves as a
+never-deploy policy and must be retrained. Batch Normalization statistics collapse in almost every
+saved checkpoint, but this does not by itself make a checkpoint unusable, since Tay's checkpoint
+still yields a policy that outperforms random selection when evaluated greedily
+\cite{labouchardiere2026evaluating}. The historical training loop could not learn when to wait and
+trained the subset models on misread rewards. The historical simulator and metrics are reproduced
 statistically, subject to the documentation discrepancy noted in \cref{sec:baseline}. Finally, the
 corrections are implemented and tested, and the historical behaviour is preserved when they are off.
 
 The evidence does not show that the MTDShield method cannot learn, since it concerns these files and
-this code only. Nor does it show that the corrected controller learns or defends better than any
+this code only, and Tay's checkpoint shows that it can. Nor does it affect results obtained with the
+network evaluated greedily, such as Labouchardiere's. Nor does it show that the corrected controller learns or defends better than any
 baseline, because it has not yet been trained. No valid statement about the effect of any feature on
 defensive performance can be made at this stage.
 
@@ -25,7 +29,7 @@ author's recommendation for discussion.
 \centering\small
 \caption{Open decisions and recommendations.}
 \label{tab:decisions}
-\begin{tabularx}{\textwidth}{@{}L{0.7cm}L{4.0cm}X@{}}
+\begin{tabularx}{\textwidth}{@{}L{0.95cm}L{3.9cm}X@{}}
 \toprule
 ID & Decision & Recommendation \\
 \midrule
@@ -38,6 +42,7 @@ D-6 & Attack-path exposure target & Keep the current definition and document it 
 D-7 & Time branch of the network & Replace the LSTM over six scalars with a dense branch for the ablation \\
 D-8 & Normalisation layer & Keep Batch Normalization with batched replay and inspect it after the pilot \\
 D-9 & Termination at 25\% compromised & Keep, and use time to compromise as the main outcome \\
+D-10 & Reference policy & Include Tay's checkpoint, run greedily as Labouchardiere ran it, as an additional pilot comparison \\
 \bottomrule
 \end{tabularx}
 \end{table}

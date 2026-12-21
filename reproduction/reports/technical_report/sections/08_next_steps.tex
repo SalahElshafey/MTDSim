@@ -30,7 +30,7 @@ validated by training. Dashed: planned.}
 \label{fig:roadmap}
 \end{figure}
 
-The immediate steps are to agree the pilot settings and decisions D-1 to D-3 with the supervisor,
+The immediate steps are to agree the pilot settings and decisions D-1 to D-3 and D-10 with the supervisor,
 then to run the deployment-cost sweep and the three-seed pilot and share the results before any
 further work. In parallel, and without training, the reproduction discrepancy can be resolved and
 the feature inventory completed. Later versions of this report will add the pilot results, including
@@ -39,8 +39,10 @@ trajectories and the trade-off between compromise and MTD time, followed by the 
 
 The question of how state representation affects an adaptive MTD controller can only be answered
 with a controller whose decisions depend on its state. The work reported here shows that the
-original implementation did not provide one: its evaluations were random, its checkpoints
-degenerate, and its training and reward could not support a valid feature comparison. Eleven
+original implementation did not provide one for this study: its evaluations were
+random, its all-features checkpoint never chooses to deploy, and its training and reward could not
+support a valid feature comparison. The controller's design is not in question, since Tay's
+checkpoint yields a useful policy when it is evaluated greedily. Eleven
 switchable corrections now address these defects while preserving the historical behaviour, and the
 corrected reward is independent of the observed features, as the ablation requires. Whether the
 corrected controller learns remains the central open question, and the pilot designed to answer it

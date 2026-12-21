@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0 (21 December 2026)
+
+- Re-examined the saved checkpoints against Labouchardiere's greedy evaluation of Tay's checkpoint.
+  A census of all 120 checkpoints (`scripts/census_batchnorm.py`, `evidence/batchnorm_census.csv`)
+  finds zero-variance Batch Normalization units in 117, including Tay's (90% of units), which still
+  yields a policy that outperforms random selection when evaluated greedily. The statement that the
+  saved checkpoints are numerically degenerate is withdrawn: the collapse explains the extreme
+  Q-values but not, on its own, the all-features checkpoint's constant "no action" policy.
+- New register entry F-31 and decision D-10 (Tay's checkpoint as a reference policy in the pilot);
+  F-02 and F-03 revised.
+- Section 3.1 now states that the defect is confined to the evaluation of saved models, that
+  training passes epsilon explicitly, and that Labouchardiere's greedy results are unaffected.
+- Introduction corrected: Tay's checkpoints use eight static and three time-series inputs; the
+  five-plus-six layout with IP variability is Ho's.
+- No change to the code described (`64dffb0`).
+
 ## 0.3.1 (13 December 2026)
 
 - Commit messages cleaned and the commits re-recorded under the author's name only. Commit

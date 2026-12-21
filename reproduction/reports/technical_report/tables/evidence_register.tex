@@ -18,14 +18,14 @@ Open question & Confirm with the original authors how published evaluations were
 Decision & None \\
 \midrule
 \multicolumn{2}{@{}l}{\finding{F-02}\quad\textbf{BatchNorm moving variance exactly zero in four of five layers}} \\* \addlinespace[2pt]
-Date & 2026-08 (ML); 2026-12-13 per-layer detail (S13) \\*
+Date & 2026-08 (ML); 2026-12-13 per-layer detail (S13); 2026-12-21 census (SE) \\*
 Attribution & ML (MTDAI-07); per-layer analysis and BN2 exception S13 \\*
 Commit & 5c0d8e5 \\*
 Source & \texttt{mtdnetwork/\allowbreak{}mtdai/\allowbreak{}mtd\_\allowbreak{}ai.py: create\_\allowbreak{}network, replay} \\*
-Evidence & \texttt{figures/\allowbreak{}data/\allowbreak{}batchnorm\_\allowbreak{}statistics.csv}; \texttt{evidence/\allowbreak{}batchnorm\_\allowbreak{}mechanism.json} \\*
-Reproduce & \texttt{python reproduction/\allowbreak{}scripts/\allowbreak{}inspect\_\allowbreak{}batchnorm.py}; \texttt{python scripts/\allowbreak{}demonstrate\_\allowbreak{}batchnorm\_\allowbreak{}mechanism.py} \\*
+Evidence & \texttt{figures/\allowbreak{}data/\allowbreak{}batchnorm\_\allowbreak{}statistics.csv}; \texttt{evidence/\allowbreak{}batchnorm\_\allowbreak{}mechanism.json}; \texttt{evidence/\allowbreak{}batchnorm\_\allowbreak{}census.csv} \\*
+Reproduce & \texttt{python reproduction/\allowbreak{}scripts/\allowbreak{}inspect\_\allowbreak{}batchnorm.py}; \texttt{python scripts/\allowbreak{}demonstrate\_\allowbreak{}batchnorm\_\allowbreak{}mechanism.py}; \texttt{python scripts/\allowbreak{}census\_\allowbreak{}batchnorm.py} \\*
 Level & observed; mechanism confirmed \\*
-Implication & Inference amplifies each such layer by about 31.6; checkpoints numerically degenerate \\*
+Implication & Inference amplifies each such layer by about 31.6, which explains the extreme Q-values. The pattern is present in 117 of 120 saved checkpoints, including one that gives a working greedy policy (F-31), so it does not by itself make a checkpoint unusable \\*
 Correction & batched\_replay \\*
 Status & Verified, Implemented, Regression-tested, Pending validation \\*
 Open question & Are BN statistics healthy after retraining? \\*
@@ -39,10 +39,10 @@ Source & \texttt{new\_\allowbreak{}models/\allowbreak{}all\_\allowbreak{}feature
 Evidence & \texttt{reproduction/\allowbreak{}manifests/\allowbreak{}observed\_\allowbreak{}state\_\allowbreak{}probe.json}; \texttt{figures/\allowbreak{}data/\allowbreak{}state\_\allowbreak{}probe\_\allowbreak{}summary.csv} \\*
 Reproduce & \texttt{python reproduction/\allowbreak{}scripts/\allowbreak{}probe\_\allowbreak{}saved\_\allowbreak{}policy.py} \\*
 Level & observed \\*
-Implication & The tested checkpoint cannot be used as a learned baseline \\*
+Implication & The all-features checkpoint behaves as a never-deploy policy and cannot be used as a learned baseline; retraining is required before the ablation \\*
 Correction & None (property of the file); retraining required \\*
 Status & Verified \\*
-Open question & Relative contribution of F-02 and F-05 not separated \\*
+Open question & Why this checkpoint is constant while Tay's is not (F-31) is not established; inputs, reward and training settings all differ \\*
 Decision & None \\
 \midrule
 \multicolumn{2}{@{}l}{\finding{F-04}\quad\textbf{Action 0 does not advance simulated time}} \\* \addlinespace[2pt]
@@ -422,6 +422,20 @@ Correction & None here (ML restored the 8/3 layout on main) \\*
 Status & Unresolved \\*
 Open question & Which checkpoints are in scope? \\*
 Decision & None \\
+\midrule
+\multicolumn{2}{@{}l}{\finding{F-31}\quad\textbf{Tay's checkpoint gives a non-constant greedy policy that outperforms random selection against the baseline attacker}} \\* \addlinespace[2pt]
+Date & 2026-10 (ML); 2026-12-21 census and cross-check (SE) \\*
+Attribution & ML (dissertation, Chapter 5 and Appendix E); checkpoint identity and BN census by SE \\*
+Commit & 5c0d8e5 (checkpoint); branch main (evaluation) \\*
+Source & \texttt{experiments/\allowbreak{}AI\_\allowbreak{}model/\allowbreak{}models\_\allowbreak{}joo\_\allowbreak{}kai/\allowbreak{}main\_\allowbreak{}network\_\allowbreak{}epsilon\_\allowbreak{}0.5\_\allowbreak{}decay\_\allowbreak{}0.99.h5}; \texttt{experiments/\allowbreak{}ch5\_\allowbreak{}defended/\allowbreak{}run\_\allowbreak{}corpus.py on main} \\*
+Evidence & \texttt{evidence/\allowbreak{}batchnorm\_\allowbreak{}census.csv} \\*
+Reproduce & \texttt{python scripts/\allowbreak{}census\_\allowbreak{}batchnorm.py}; \texttt{git show origin/\allowbreak{}main:experiments/\allowbreak{}ch5\_\allowbreak{}defended/\allowbreak{}run\_\allowbreak{}corpus.py} \\*
+Level & observed (ML); not rerun by SE \\*
+Implication & The MTDShield design can yield a useful policy when evaluated greedily; the defects in F-01, F-04 and F-05 concern the shared evaluation path and the 11-input checkpoint, not the method or results obtained at epsilon 0 \\*
+Correction & None required; candidate reference policy for the pilot (D-10) \\*
+Status & Checkpoint identity verified, Results reported by ML, not rerun \\*
+Open question & Does the corrected 11-input controller reach comparable behaviour after retraining? \\*
+Decision & D-10 \\
 \midrule
 \multicolumn{2}{@{}l}{\finding{V-EQ}\quad\textbf{Historical equivalence with corrections off}} \\* \addlinespace[2pt]
 Date & 2026-12-13 (S13) \\*

@@ -15,9 +15,12 @@ situation, and reinforcement learning is a natural way to do so
 Within the University of Western Australia line of work, Zhang extended MTDSim into MTDSimTime by
 giving attacker and defender actions explicit durations \cite{zhang2023evaluating}. Tay built
 MTDShield on this simulator: a Double Deep Q-Network (DDQN) \cite{vanhasselt2016deep,mnih2015human}
-that chooses at each decision point between no action and one of four MTD techniques, using five
-``static'' and six ``time-series'' inputs \cite{tay2024using}. Ho trained variants of the same
-controller on subsets of those inputs \cite{ho2024using}.
+that chooses at each decision point between no action and one of four MTD techniques, using eight
+``static'' and three ``time-series'' inputs \cite{tay2024using}. Ho rearranged the state into five
+static and six time-series inputs, adding IP variability in place of exposed endpoints, and trained
+variants of the controller on subsets of them \cite{ho2024using}; this all-features layout is the
+one the present study builds on. Labouchardiere later evaluated Tay's checkpoint greedily against an
+advanced persistent threat attacker model \cite{labouchardiere2026evaluating}.
 
 The state given to an agent determines what it can distinguish when it acts. A good representation
 keeps what matters for the decision and discards what does not \cite{lesort2018state,li2006towards},
@@ -68,7 +71,7 @@ Learning and defensive performance & Not tested & Pilot awaiting approval (\cref
 \subsection{Evidence and attribution}
 \label{sec:evidence-levels}
 
-Each finding carries an identifier (F-01 to F-30) and one evidence level, recorded in the register
+Each finding carries an identifier (F-01 to F-31) and one evidence level, recorded in the register
 (\cref{app:register}): \lvl{observed} (seen in an executed run, test or stored artefact),
 \lvl{source} (read from the code but not executed), \lvl{confirmed} (a prediction from the code
 checked by execution), \lvl{plausible} (consistent with the evidence but not separately tested) or

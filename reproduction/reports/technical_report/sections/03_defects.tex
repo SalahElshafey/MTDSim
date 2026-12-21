@@ -17,7 +17,13 @@ schedule and cannot show whether the controller learned anything. It is not cert
 published results were produced through this exact path, since uncommitted local changes cannot be
 ruled out, and this should be confirmed with the original authors.
 
-\subsection{Batch Normalization statistics collapse}
+The defect is confined to the evaluation of saved models. In every version of \file{run.py} from
+August to December 2024 the evaluation wrapper has no exploration parameter, whereas the training
+loop passes $\epsilon$ explicitly and decays it once per episode. Labouchardiere first recorded this
+defect \cite{labouchardiere2026evaluating} and evaluated MTDShield through a separate
+runner with $\epsilon = 0$, so results obtained that way are not affected (\cref{sec:bn}).
+
+\subsection{Batch Normalization statistics and the saved checkpoints}
 \label{sec:bn}
 
 In inference, a BN layer normalises each unit with its stored moving mean $\mu$ and variance
@@ -66,10 +72,25 @@ saved all-features checkpoints.}
 \label{fig:bn}
 \end{figure}
 
-The consequence is visible in the controller's output (\finding{F-03}). Over the \num{7886} states
-recorded during reproduction, the any-MTD checkpoint chose ``no action'' in every state, with
-Q-values reaching \num{139151040}. The saved checkpoints are therefore numerically degenerate. This
-is a statement about these files rather than about whether the MTDShield method can learn.
+The amplification explains the extreme Q-values of the saved all-features checkpoint
+(\finding{F-03}). Over the \num{7886} states recorded during reproduction, this checkpoint chose
+``no action'' in every state, with Q-values reaching \num{139151040}; with the corrected decision
+loop it deploys an MTD only when the simulator forces one, and so behaves as a never-deploy policy.
+
+The collapse alone does not explain this behaviour. A census of all \num{120} checkpoints in the
+repository found zero-variance units in \num{117}, between 87\% and 100\% of units in each
+(\finding{F-02}). Among them is Tay's highest-scoring checkpoint
+\cite{tay2024using}, with 90\% of units at zero variance, which Labouchardiere evaluated greedily
+after restoring its input layout and making ``no action'' wait for the next decision
+(\finding{F-31}) \cite{labouchardiere2026evaluating}. At a 200-unit interval that checkpoint chose
+service diversity in 76\% of decisions and no action in 23\%, and reduced the baseline attacker's
+network compromise ratio by 68\%, against 56\% for random selection over the same four MTDs. These
+figures are taken from his dissertation and were not rerun here. A trained MTDShield checkpoint can
+therefore yield a useful policy despite the collapse, and the earlier statement in this report that
+the saved checkpoints are numerically degenerate is withdrawn. Why the all-features checkpoint is
+constant while Tay's is not remains open, since their inputs, reward and training settings all
+differ. The finding concerns this file, not the method, and it requires the all-features controller
+to be retrained before the feature study.
 
 \subsection{``No action'' stops the simulation clock}
 \label{sec:noop}

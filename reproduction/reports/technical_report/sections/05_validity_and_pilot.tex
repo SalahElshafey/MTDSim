@@ -7,8 +7,9 @@
 The most serious threat concerns the historical evaluations. Because every model was evaluated at
 $\epsilon = 1$, all feature-subset variants produced the same distribution of actions, and the
 differences between them reflect sampling variation in a random schedule rather than the effect of
-any feature. Greedy evaluation would not have rescued the comparison, since the checkpoints are
-degenerate, ``no action'' was never trained, and the subset models were trained on misread rewards.
+any feature. Greedy evaluation would not have rescued the comparison, since the all-features
+checkpoint always chooses ``no action'', ``no action'' was never trained, and the subset models were
+trained on misread rewards.
 The corrections address each of these causes, and the corrected reward removes the confound between
 observation and objective by construction.
 
