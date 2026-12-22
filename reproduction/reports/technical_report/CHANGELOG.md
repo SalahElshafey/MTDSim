@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.1 (22 December 2026)
+
+- Section 3.1: the reproduction trials that took the random branch are counted from the committed
+  comparison summaries (404 trials: 284, 60 and 60), matching Table 2; the earlier figure of 321 came
+  from the narrative reproduction note.
+- Sections 3.2, 6 and 8 and register entry F-31: Tay's checkpoint outperforms random selection
+  against its training attacker only; against Labouchardiere's APT attacker model random selection
+  did better (NCR reduction 28% against 80%). The conclusion now says that nothing found points to a
+  flaw in the controller's design, rather than that the design is not in question.
+- No change to the code described.
+
 ## 0.4.0 (21 December 2026)
 
 - Re-examined the saved checkpoints against Labouchardiere's greedy evaluation of Tay's checkpoint.

@@ -424,14 +424,14 @@ Open question & Which checkpoints are in scope? \\*
 Decision & None \\
 \midrule
 \multicolumn{2}{@{}l}{\finding{F-31}\quad\textbf{Tay's checkpoint gives a non-constant greedy policy that outperforms random selection against the baseline attacker}} \\* \addlinespace[2pt]
-Date & 2026-10 (ML); 2026-12-21 census and cross-check (SE) \\*
+Date & 2026-10 (ML); 2026-12-21 census and cross-check (SE); 2026-12-22 APT result added (SE) \\*
 Attribution & ML (dissertation, Chapter 5 and Appendix E); checkpoint identity and BN census by SE \\*
 Commit & 5c0d8e5 (checkpoint); branch main (evaluation) \\*
 Source & \texttt{experiments/\allowbreak{}AI\_\allowbreak{}model/\allowbreak{}models\_\allowbreak{}joo\_\allowbreak{}kai/\allowbreak{}main\_\allowbreak{}network\_\allowbreak{}epsilon\_\allowbreak{}0.5\_\allowbreak{}decay\_\allowbreak{}0.99.h5}; \texttt{experiments/\allowbreak{}ch5\_\allowbreak{}defended/\allowbreak{}run\_\allowbreak{}corpus.py on main} \\*
 Evidence & \texttt{evidence/\allowbreak{}batchnorm\_\allowbreak{}census.csv} \\*
 Reproduce & \texttt{python scripts/\allowbreak{}census\_\allowbreak{}batchnorm.py}; \texttt{git show origin/\allowbreak{}main:experiments/\allowbreak{}ch5\_\allowbreak{}defended/\allowbreak{}run\_\allowbreak{}corpus.py} \\*
 Level & observed (ML); not rerun by SE \\*
-Implication & The MTDShield design can yield a useful policy when evaluated greedily; the defects in F-01, F-04 and F-05 concern the shared evaluation path and the 11-input checkpoint, not the method or results obtained at epsilon 0 \\*
+Implication & The MTDShield design can yield a policy that outperforms random selection against its training attacker when evaluated greedily, but not against the APT attacker model (NCR reduction 28\% against 80\% for random); the defects in F-01, F-04 and F-05 concern the shared evaluation path and the 11-input checkpoint, not the method or results obtained at epsilon 0 \\*
 Correction & None required; candidate reference policy for the pilot (D-10) \\*
 Status & Checkpoint identity verified, Results reported by ML, not rerun \\*
 Open question & Does the corrected 11-input controller reach comparable behaviour after retraining? \\*

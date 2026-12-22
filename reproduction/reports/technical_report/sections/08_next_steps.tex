@@ -41,8 +41,9 @@ The question of how state representation affects an adaptive MTD controller can 
 with a controller whose decisions depend on its state. The work reported here shows that the
 original implementation did not provide one for this study: its evaluations were
 random, its all-features checkpoint never chooses to deploy, and its training and reward could not
-support a valid feature comparison. The controller's design is not in question, since Tay's
-checkpoint yields a useful policy when it is evaluated greedily. Eleven
+support a valid feature comparison. Nothing found here points to a flaw in the controller's design: evaluated
+greedily, Tay's checkpoint outperforms random selection against the attacker it was trained on,
+although not against one it was not trained on. Eleven
 switchable corrections now address these defects while preserving the historical behaviour, and the
 corrected reward is independent of the observed features, as the ablation requires. Whether the
 corrected controller learns remains the central open question, and the pilot designed to answer it

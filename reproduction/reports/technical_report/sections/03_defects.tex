@@ -11,8 +11,8 @@ who first reported it.
 At commit \commit{5c0d8e5} the evaluation path calls the controller without an exploration rate,
 and the default is $\epsilon = 1$ (\finding{F-01}). Because a uniform draw is always below one, the
 controller returns a random action on every decision and the trained network is never evaluated. A
-test recorded 500 decisions without a single model call, and all 321 reproduction trials took the
-random branch. The evaluations produced by this code therefore measure a uniformly random MTD
+test recorded 500 decisions without a single model call, and all 404 committed reproduction trials
+(\cref{tab:reproduction}) took the random branch. The evaluations produced by this code therefore measure a uniformly random MTD
 schedule and cannot show whether the controller learned anything. It is not certain that the
 published results were produced through this exact path, since uncommitted local changes cannot be
 ruled out, and this should be confirmed with the original authors.
@@ -84,9 +84,11 @@ repository found zero-variance units in \num{117}, between 87\% and 100\% of uni
 after restoring its input layout and making ``no action'' wait for the next decision
 (\finding{F-31}) \cite{labouchardiere2026evaluating}. At a 200-unit interval that checkpoint chose
 service diversity in 76\% of decisions and no action in 23\%, and reduced the baseline attacker's
-network compromise ratio by 68\%, against 56\% for random selection over the same four MTDs. These
+network compromise ratio by 68\%, against 56\% for random selection over the same four MTDs.
+Against his APT attacker model, which it was not trained on, the order reversed: 28\% against 80\%. These
 figures are taken from his dissertation and were not rerun here. A trained MTDShield checkpoint can
-therefore yield a useful policy despite the collapse, and the earlier statement in this report that
+therefore yield a non-random policy that outperforms random selection against its training
+attacker despite the collapse, and the earlier statement in this report that
 the saved checkpoints are numerically degenerate is withdrawn. Why the all-features checkpoint is
 constant while Tay's is not remains open, since their inputs, reward and training settings all
 differ. The finding concerns this file, not the method, and it requires the all-features controller

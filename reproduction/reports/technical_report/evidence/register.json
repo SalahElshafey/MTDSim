@@ -588,14 +588,14 @@
   {
    "id": "F-31",
    "title": "Tay's checkpoint gives a non-constant greedy policy that outperforms random selection against the baseline attacker",
-   "date": "2026-10 (ML); 2026-12-21 census and cross-check (SE)",
+   "date": "2026-10 (ML); 2026-12-21 census and cross-check (SE); 2026-12-22 APT result added (SE)",
    "attribution": "ML (dissertation, Chapter 5 and Appendix E); checkpoint identity and BN census by SE",
    "commit": "5c0d8e5 (checkpoint); branch main (evaluation)",
    "source": "experiments/AI_model/models_joo_kai/main_network_epsilon_0.5_decay_0.99.h5; experiments/ch5_defended/run_corpus.py on main",
    "evidence": "evidence/batchnorm_census.csv",
    "reproduce": "python scripts/census_batchnorm.py; git show origin/main:experiments/ch5_defended/run_corpus.py",
    "level": "observed (ML); not rerun by SE",
-   "implication": "The MTDShield design can yield a useful policy when evaluated greedily; the defects in F-01, F-04 and F-05 concern the shared evaluation path and the 11-input checkpoint, not the method or results obtained at epsilon 0",
+   "implication": "The MTDShield design can yield a policy that outperforms random selection against its training attacker when evaluated greedily, but not against the APT attacker model (NCR reduction 28% against 80% for random); the defects in F-01, F-04 and F-05 concern the shared evaluation path and the 11-input checkpoint, not the method or results obtained at epsilon 0",
    "correction": "None required; candidate reference policy for the pilot (D-10)",
    "status": [
     "Checkpoint identity verified",

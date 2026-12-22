@@ -7,7 +7,8 @@ The evidence supports six conclusions. The historical evaluations produced by th
 actions uniformly at random; training is unaffected. The saved all-features checkpoint behaves as a
 never-deploy policy and must be retrained. Batch Normalization statistics collapse in almost every
 saved checkpoint, but this does not by itself make a checkpoint unusable, since Tay's checkpoint
-still yields a policy that outperforms random selection when evaluated greedily
+still yields a policy that outperforms random selection against its training attacker when evaluated
+greedily, though not against Labouchardiere's APT attacker model
 \cite{labouchardiere2026evaluating}. The historical training loop could not learn when to wait and
 trained the subset models on misread rewards. The historical simulator and metrics are reproduced
 statistically, subject to the documentation discrepancy noted in \cref{sec:baseline}. Finally, the
